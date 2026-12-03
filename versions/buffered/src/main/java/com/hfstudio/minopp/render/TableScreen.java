@@ -30,7 +30,7 @@ public class TableScreen extends ContainerScreen {
         }
         long window = minecraft.getWindow().getWindow();
         boolean control = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
-            || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
         if (slot != null && index >= 0 && index < 54 && (input == ClickType.PICKUP || input == ClickType.QUICK_MOVE)) {
             TableClick.send(menu.containerId, index, slot.getItem(), control);
         }

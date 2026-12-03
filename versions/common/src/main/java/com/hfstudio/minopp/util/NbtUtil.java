@@ -6,7 +6,8 @@ import com.hfstudio.minopp.data.GameData;
 
 public class NbtUtil {
 
-    private NbtUtil() {}
+    private NbtUtil() {
+    }
 
     public static void putUUID(GameData tag, String key, UUID uuid) {
         tag.putLong(key + "M", uuid.getMostSignificantBits());

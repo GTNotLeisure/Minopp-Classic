@@ -22,11 +22,13 @@ public class CardDecisions {
     public static final String REPLAY = "minopp:replay";
     public static final String DISCARD = "minopp:discard_cards";
 
-    private CardDecisions() {}
+    private CardDecisions() {
+    }
 
     static {
-        for (String id : List.of(RECYCLE, SWAP, DISCARD)) DecisionTypes
-            .register(new DecisionTypes.Definition(id, "gui.minopp.decision." + id.substring(7), new Handler()));
+        for (String id : List.of(RECYCLE, SWAP, DISCARD))
+            DecisionTypes
+                    .register(new DecisionTypes.Definition(id, "gui.minopp.decision." + id.substring(7), new Handler()));
     }
 
     static {
@@ -38,8 +40,8 @@ public class CardDecisions {
         @Override
         public List<DecisionTypes.Option> options(CardGame game, PendingDecision decision) {
             return List.of(
-                new DecisionTypes.Option(0, "gui.minopp.decision.replay_again"),
-                new DecisionTypes.Option(1, "gui.minopp.decision.replay_reverse"));
+                    new DecisionTypes.Option(0, "gui.minopp.decision.replay_again"),
+                    new DecisionTypes.Option(1, "gui.minopp.decision.replay_reverse"));
         }
 
         @Override
@@ -49,7 +51,8 @@ public class CardDecisions {
         }
     }
 
-    public static void init() {}
+    public static void init() {
+    }
 
     public static void replay(CardGame game, CardPlayer player) {
         open(game, player, REPLAY, new GameData());
@@ -66,11 +69,11 @@ public class CardDecisions {
         player = game.deAmputate(player);
         target = game.deAmputate(target);
         if (player == null || player.eliminated
-            || target == null
-            || target.equals(player)
-            || target.eliminated
-            || target.hand.isEmpty()
-            || player.hand.isEmpty()) return;
+                || target == null
+                || target.equals(player)
+                || target.eliminated
+                || target.hand.isEmpty()
+                || player.hand.isEmpty()) return;
         GameData data = new GameData();
         NbtUtil.putUUID(data, "target", target.uuid);
         open(game, player, SWAP, data);
@@ -90,7 +93,7 @@ public class CardDecisions {
         player = game.deAmputate(player);
         if (player == null || player.eliminated) return;
         game.openDecisions(
-            List.of(new PendingDecision(id, player.uuid, player.uuid, System.currentTimeMillis() + 45_000, data)));
+                List.of(new PendingDecision(id, player.uuid, player.uuid, System.currentTimeMillis() + 45_000, data)));
     }
 
     public static int count(PendingDecision decision) {
@@ -104,8 +107,8 @@ public class CardDecisions {
     private static List<Card> sourceCards(CardGame game, PendingDecision decision) {
         if (RECYCLE.equals(decision.typeId)) return game.discardDeck;
         UUID holder = SWAP.equals(decision.typeId) && decision.data.contains("offered")
-            ? NbtUtil.getUUID(decision.data, "target")
-            : decision.player;
+                ? NbtUtil.getUUID(decision.data, "target")
+                : decision.player;
         CardPlayer player = game.deAmputate(holder);
         return player == null || player.eliminated ? List.of() : player.hand;
     }
@@ -135,7 +138,7 @@ public class CardDecisions {
 
         @Override
         public boolean answer(CardGame game, PendingDecision decision, int answer, UUID target) {
-            if (DISCARD.equals(decision.typeId)) return answerAll(game, decision, new int[] { answer }, target);
+            if (DISCARD.equals(decision.typeId)) return answerAll(game, decision, new int[]{answer}, target);
             if (find(sourceCards(game, decision), answer) == null) return false;
             for (int picked : decision.data.getIntArray("picked")) if (picked == answer) return false;
             if (RECYCLE.equals(decision.typeId)) {
@@ -175,9 +178,9 @@ public class CardDecisions {
             if (DISCARD.equals(decision.typeId)) {
                 List<Card> available = unpickedCards(game, decision);
                 available.sort(
-                    Comparator.comparingInt(game::cardPoints)
-                        .reversed()
-                        .thenComparing((a, b) -> a.compareTo(b, game.darkSide)));
+                        Comparator.comparingInt(game::cardPoints)
+                                .reversed()
+                                .thenComparing((a, b) -> a.compareTo(b, game.darkSide)));
                 int remaining = count(decision) - decision.data.getIntArray("picked").length;
                 int[] answers = new int[Math.max(0, Math.min(remaining, available.size()))];
                 for (int i = 0; i < answers.length; i++) answers[i] = available.get(i).uid;
@@ -193,12 +196,12 @@ public class CardDecisions {
                 }
                 Comparator<Card> order = Comparator.comparingInt(game::cardPoints);
                 boolean take = RECYCLE.equals(decision.typeId)
-                    || SWAP.equals(decision.typeId) && decision.data.contains("offered");
+                        || SWAP.equals(decision.typeId) && decision.data.contains("offered");
                 available
-                    .sort((take ? order : order.reversed()).thenComparing((a, b) -> a.compareTo(b, game.darkSide)));
+                        .sort((take ? order : order.reversed()).thenComparing((a, b) -> a.compareTo(b, game.darkSide)));
                 UUID target = RECYCLE.equals(decision.typeId) && NbtUtil.hasUUID(decision.data, "target")
-                    ? NbtUtil.getUUID(decision.data, "target")
-                    : null;
+                        ? NbtUtil.getUUID(decision.data, "target")
+                        : null;
                 if (!answer(game, decision, available.get(0).uid, target)) {
                     decision.answer = 0;
                     break;

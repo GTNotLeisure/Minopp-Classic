@@ -22,7 +22,7 @@ public class TableRenderer implements BlockEntityRenderer<MinoTableEntity> {
 
     @Override
     public void render(MinoTableEntity table, float partialTick, PoseStack pose, MultiBufferSource buffers,
-        int light, int overlay) {
+                       int light, int overlay) {
         if (table.topModel() == 0) return;
         DisplayConfig config = DisplayConfig.FILE.instance();
         ItemStack card = CardModels.stack(CardModels.themedId(table.topModel(), config.cardTheme.ordinal()));

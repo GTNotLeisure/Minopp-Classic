@@ -12,7 +12,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlatformEffects {
 
-    private PlatformEffects() {}
+    private PlatformEffects() {
+    }
 
     public static void give(ServerPlayer player, ItemStack stack) {
         player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
@@ -24,7 +25,7 @@ public class PlatformEffects {
 
     public static void damage(ServerLevel level, LivingEntity target, LivingEntity source, int amount) {
         DamageSource damage = source instanceof Player player ? level.damageSources().playerAttack(player)
-            : level.damageSources().mobAttack(source);
+                : level.damageSources().mobAttack(source);
         target.hurtServer(level, damage, amount);
     }
 }

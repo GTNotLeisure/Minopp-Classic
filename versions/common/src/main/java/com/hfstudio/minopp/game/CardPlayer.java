@@ -57,7 +57,7 @@ public class CardPlayer {
         this.bot = tag.getBoolean("bot");
         long visibleFor = tag.getLong("handVisibleFor");
         this.handVisibleUntil = visibleFor == Long.MAX_VALUE ? Long.MAX_VALUE
-            : visibleFor > 0 ? System.currentTimeMillis() + visibleFor : 0;
+                : visibleFor > 0 ? System.currentTimeMillis() + visibleFor : 0;
         this.powerOn = !tag.contains("powerOn") || tag.getBoolean("powerOn");
         this.team = tag.contains("team") ? tag.getInt("team") : -1;
         this.coinNoMercy = tag.getBoolean("coinNoMercy");

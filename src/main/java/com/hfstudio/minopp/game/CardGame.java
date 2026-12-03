@@ -1768,6 +1768,15 @@ public class CardGame {
 
     private record HandPeek(UUID viewer, UUID target) {}
 
+    public boolean showsHand(CardPlayer viewer, CardPlayer holder) {
+        if (viewer == null || viewer.eliminated || holder.eliminated) return false;
+        long now = System.currentTimeMillis();
+        return viewer.equals(holder) || isPeeking(viewer.uuid)
+            || revealOneTurns > 0 && holder.uuid.equals(revealedOne)
+            || shownUntil.getOrDefault(holder.uuid, 0L) > now
+            || targetedPeeks.getLong(new HandPeek(viewer.uuid, holder.uuid)) > now;
+    }
+
     public boolean isPeeking(UUID viewer) {
         if (revealTurns > 0 || revealUntil > System.currentTimeMillis()) return true;
         Long until = peekUntil.get(viewer);

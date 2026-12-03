@@ -57,7 +57,7 @@ public class TableEntity extends BlockEntity {
     private final AutoPlayer botStrategy = new AutoPlayer();
     private long nextBotAction;
     private static final String[] BOT_NAMES = {"Pudding", "Luna", "Dusty", "Pepper", "Mochi", "Biscuit", "Nova", "Ziggy",
-        "Clover", "Maple", "Pixel", "Sprout", "Tofu", "Juniper", "Waffle", "Comet", "Hazel", "Noodle", "Bean", "Pebble"};
+            "Clover", "Maple", "Pixel", "Sprout", "Tofu", "Juniper", "Waffle", "Comet", "Hazel", "Noodle", "Bean", "Pebble"};
 
     public UUID handToken(UUID bearer) {
         return handTokens.get(bearer);
@@ -72,8 +72,9 @@ public class TableEntity extends BlockEntity {
 
     public boolean inReach(Player player) {
         return player.level() == level && !isRemoved() && player.distanceToSqr(worldPosition.getX() + 1.5,
-            worldPosition.getY() + 0.5, worldPosition.getZ() + 1.5) <= 256;
+                worldPosition.getY() + 0.5, worldPosition.getZ() + 1.5) <= 256;
     }
+
     private CardGame game;
     private long revision = UUID.randomUUID().getLeastSignificantBits();
     private int topModel;
@@ -139,7 +140,7 @@ public class TableEntity extends BlockEntity {
 
     public void open(ServerPlayer serverPlayer) {
         serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new PlatformTableMenu(id, inventory, this),
-            Component.translatable("gui.minopp.seats.title")));
+                Component.translatable("gui.minopp.seats.title")));
     }
 
     public void setAward(ItemStack stack) {
@@ -158,7 +159,7 @@ public class TableEntity extends BlockEntity {
         for (CardPlayer winner : winners) {
             int total = scores.merge(winner.uuid, points, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
             broadcast(level, Component.translatable("game.minopp.play.points", winner.name, CardGame.formatPoints(points),
-                CardGame.formatPoints(total), target));
+                    CardGame.formatPoints(total), target));
             if (total > best) {
                 leader = winner;
                 best = total;
@@ -194,7 +195,8 @@ public class TableEntity extends BlockEntity {
     }
 
     public void nextTeam(Player player, TableLobby.Seat seat) {
-        if (game != null || !Teams.enabled(config) || !(seat.player().equals(player.getUUID()) || seat.bot() && isHost(player))) return;
+        if (game != null || !Teams.enabled(config) || !(seat.player().equals(player.getUUID()) || seat.bot() && isHost(player)))
+            return;
         lobby.nextTeam(seat, Teams.count(config));
         changed();
     }
@@ -234,7 +236,7 @@ public class TableEntity extends BlockEntity {
 
     public boolean isHost(Player player) {
         return player instanceof ServerPlayer server && (PlatformConfig.operator(server)
-            || player.getUUID().equals(onlineHost()));
+                || player.getUUID().equals(onlineHost()));
     }
 
     public void setOwner(Player player) {
@@ -290,7 +292,8 @@ public class TableEntity extends BlockEntity {
 
     private void releaseSeat(TableLobby.Seat seat) {
         lobby.leave(seat.player());
-        if (seat.bot() && level instanceof ServerLevel server && server.getEntity(seat.player()) instanceof TableBot bot) bot.discard();
+        if (seat.bot() && level instanceof ServerLevel server && server.getEntity(seat.player()) instanceof TableBot bot)
+            bot.discard();
     }
 
     public long revision() {
@@ -344,7 +347,8 @@ public class TableEntity extends BlockEntity {
                 return;
             }
             if (!attendance.ready(current.uuid, now)) return;
-            if (attendance.startCovering(current.uuid)) broadcast(level, Component.translatable("game.minopp.play.stand_in", current.name));
+            if (attendance.startCovering(current.uuid))
+                broadcast(level, Component.translatable("game.minopp.play.stand_in", current.name));
         }
         handle(botStrategy.playAtGame(game, current, level.getServer()), null);
     }
@@ -390,7 +394,8 @@ public class TableEntity extends BlockEntity {
     protected void loadMatch(CompoundTag tag) {
         GameData data = new GameData(tag);
         handTokens.clear();
-        if (tag.contains("handTokens")) TOKENS.parse(NbtOps.INSTANCE, tag.get("handTokens")).result().ifPresent(handTokens::putAll);
+        if (tag.contains("handTokens"))
+            TOKENS.parse(NbtOps.INSTANCE, tag.get("handTokens")).result().ifPresent(handTokens::putAll);
         scores.clear();
         if (tag.contains("scores")) SCORES.parse(NbtOps.INSTANCE, tag.get("scores")).result().ifPresent(scores::putAll);
         if (data.contains("config")) config.fromTag(data.compound("config"));

@@ -23,7 +23,7 @@ public record TableSettings(BlockPos pos, long revision, CompoundTag config) {
     public void apply(ServerPlayer player) {
         if (config == null || !player.level().hasChunkAt(pos)) return;
         if (player.level().getBlockEntity(pos) instanceof TableEntity table && table.inReach(player)
-            && table.isHost(player) && table.game() == null && table.revision() == revision) {
+                && table.isHost(player) && table.game() == null && table.revision() == revision) {
             table.configure(new GameData(config));
         }
     }

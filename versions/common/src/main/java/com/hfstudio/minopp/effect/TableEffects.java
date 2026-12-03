@@ -27,7 +27,7 @@ public class TableEffects {
     public void accept(ServerLevel level, BlockPos origin, List<EffectEvent> events, ItemStack award) {
         for (EffectEvent event : events) {
             int delay = event instanceof SoundEffectEvent sound ? sound.delay()
-                : event instanceof PlayerFireworkEffectEvent firework ? firework.delay() : 0;
+                    : event instanceof PlayerFireworkEffectEvent firework ? firework.delay() : 0;
             if (delay > 0) {
                 long tick = level.getGameTime() + (delay + 49L) / 50;
                 pending.computeIfAbsent(tick, key -> new ArrayDeque<>()).add(event);
@@ -37,7 +37,8 @@ public class TableEffects {
 
     public void tick(ServerLevel level, BlockPos origin) {
         while (!pending.isEmpty() && pending.firstKey() <= level.getGameTime()) {
-            for (EffectEvent event : pending.pollFirstEntry().getValue()) execute(level, origin, event, ItemStack.EMPTY);
+            for (EffectEvent event : pending.pollFirstEntry().getValue())
+                execute(level, origin, event, ItemStack.EMPTY);
         }
     }
 
@@ -49,11 +50,11 @@ public class TableEffects {
                 level.playSound(null, center.x, center.y, center.z, entry, SoundSource.BLOCKS, sound.volume(), sound.pitch());
             } else if (level.getEntity(sound.player().get()) instanceof ServerPlayer player) {
                 player.connection.send(new ClientboundSoundPacket(Holder.direct(entry), SoundSource.PLAYERS,
-                    player.getX(), player.getY(), player.getZ(), sound.volume(), sound.pitch(), level.getRandom().nextLong()));
+                        player.getX(), player.getY(), player.getZ(), sound.volume(), sound.pitch(), level.getRandom().nextLong()));
             }
         } else if (event instanceof CombatDamageEffectEvent damage && damage.amount() > 0
-            && !damage.target().equals(damage.source()) && level.getEntity(damage.source()) instanceof LivingEntity source
-            && level.getEntity(damage.target()) instanceof LivingEntity target && source.isAlive() && target.isAlive()) {
+                && !damage.target().equals(damage.source()) && level.getEntity(damage.source()) instanceof LivingEntity source
+                && level.getEntity(damage.target()) instanceof LivingEntity target && source.isAlive() && target.isAlive()) {
             PlatformEffects.damage(level, target, source, damage.amount());
         } else if (event instanceof PlayerGlowEffectEvent glow && level.getEntity(glow.player()) instanceof LivingEntity target) {
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, glow.ticks(), 0, false, false));
@@ -63,7 +64,7 @@ public class TableEffects {
             Vec3 pos = target == null || target.position().distanceToSqr(center) > 256 ? center : target.position();
             level.sendParticles(ParticleTypes.FIREWORK, pos.x, pos.y + 3, pos.z, 48, 0.35, 0.35, 0.35, 0.13);
         } else if (event instanceof GrantRewardEffectEvent grant && !award.isEmpty()
-            && level.getEntity(grant.player()) instanceof ServerPlayer winner) {
+                && level.getEntity(grant.player()) instanceof ServerPlayer winner) {
             PlatformEffects.give(winner, award.copy());
         }
     }

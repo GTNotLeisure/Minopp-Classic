@@ -27,6 +27,7 @@ public record TableClick(int container, int slot, long view, boolean control) {
     }
 
     public void apply(ServerPlayer player) {
-        if (player.containerMenu instanceof TableMenu menu && menu.containerId == container) menu.press(slot, view, control, player);
+        if (player.containerMenu instanceof TableMenu menu && menu.containerId == container)
+            menu.press(slot, view, control, player);
     }
 }

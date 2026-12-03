@@ -16,11 +16,11 @@ public class TableLobby {
 
     public record Seat(int index, UUID player, String name, boolean bot, int team) {
         public static final Codec<Seat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(0, GameRules.get(GameRules.MAX_PLAYERS).max() - 1).fieldOf("seat").forGetter(Seat::index),
-            UUIDUtil.CODEC.fieldOf("uuid").forGetter(Seat::player),
-            Codec.STRING.fieldOf("name").forGetter(Seat::name),
-            Codec.BOOL.optionalFieldOf("bot", false).forGetter(Seat::bot),
-            Codec.INT.optionalFieldOf("team", -1).forGetter(Seat::team)
+                Codec.intRange(0, GameRules.get(GameRules.MAX_PLAYERS).max() - 1).fieldOf("seat").forGetter(Seat::index),
+                UUIDUtil.CODEC.fieldOf("uuid").forGetter(Seat::player),
+                Codec.STRING.fieldOf("name").forGetter(Seat::name),
+                Codec.BOOL.optionalFieldOf("bot", false).forGetter(Seat::bot),
+                Codec.INT.optionalFieldOf("team", -1).forGetter(Seat::team)
         ).apply(instance, Seat::new));
     }
 

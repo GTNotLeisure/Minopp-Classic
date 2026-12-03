@@ -42,39 +42,39 @@ public class TableConfig {
     private static final String[] NONE = {};
     // cards that need a rule to play well: heavy draws would otherwise let hands grow without end
     private static final Map<String, String[]> CARD_RULES = new LinkedHashMap<>(
-        Map.ofEntries(
-            Map.entry("minus_one", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_minus_one", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_minus_two", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_halve", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_recycle", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_lucky_seven", new String[] { GameRules.DISCARD_PILE }),
-            Map.entry("wild_infinity", new String[] { GameRules.MERCY }),
-            Map.entry("wild_draw6", new String[] { GameRules.MERCY }),
-            Map.entry("wild_draw10", new String[] { GameRules.MERCY }),
-            Map.entry("wild_color_roulette", new String[] { GameRules.MERCY }),
-            Map.entry("wild_plus6", new String[] { GameRules.MERCY }),
-            Map.entry("wild_reverse_plus6", new String[] { GameRules.MERCY }),
-            Map.entry("wild_reverse_draw8", new String[] { GameRules.MERCY }),
-            Map.entry("wild_sudden_death", new String[] { GameRules.MERCY }),
-            Map.entry("wild_final_attack", new String[] { GameRules.MERCY }),
-            Map.entry("wild_team_play", new String[] { GameRules.TEAM_MODE }),
-            Map.entry("wild_all_flip", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("power_number", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_skip", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_reverse", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_draw2", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_wild_all_draw", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_wild_target_draw2", new String[] { GameRules.FLEX_POWER }),
-            Map.entry("flex_wild_draw4", new String[] { GameRules.FLEX_POWER })));
+            Map.ofEntries(
+                    Map.entry("minus_one", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_minus_one", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_minus_two", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_halve", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_recycle", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_lucky_seven", new String[]{GameRules.DISCARD_PILE}),
+                    Map.entry("wild_infinity", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_draw6", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_draw10", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_color_roulette", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_plus6", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_reverse_plus6", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_reverse_draw8", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_sudden_death", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_final_attack", new String[]{GameRules.MERCY}),
+                    Map.entry("wild_team_play", new String[]{GameRules.TEAM_MODE}),
+                    Map.entry("wild_all_flip", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("power_number", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_skip", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_reverse", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_draw2", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_wild_all_draw", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_wild_target_draw2", new String[]{GameRules.FLEX_POWER}),
+                    Map.entry("flex_wild_draw4", new String[]{GameRules.FLEX_POWER})));
     private static final Map<String, String[]> RULE_REQUIRES = new LinkedHashMap<>(
-        Map.of(
-            GameRules.STACK_ANY_DRAW,
-            new String[] { GameRules.STACKING },
-            GameRules.STACK_DRAW4_ON_DRAW2,
-            new String[] { GameRules.STACKING },
-            GameRules.TEAM_RELAY,
-            new String[] { GameRules.TEAM_MODE }));
+            Map.of(
+                    GameRules.STACK_ANY_DRAW,
+                    new String[]{GameRules.STACKING},
+                    GameRules.STACK_DRAW4_ON_DRAW2,
+                    new String[]{GameRules.STACKING},
+                    GameRules.TEAM_RELAY,
+                    new String[]{GameRules.TEAM_MODE}));
     private static Map<String, String[]> ruleDependents = buildDependents();
 
     private static long dependencyRevision;
@@ -122,7 +122,7 @@ public class TableConfig {
         for (Map.Entry<String, String[]> entry : RULE_REQUIRES.entrySet()) {
             for (String requirement : entry.getValue()) {
                 grouped.computeIfAbsent(requirement, key -> new ArrayList<>())
-                    .add(entry.getKey());
+                        .add(entry.getKey());
             }
         }
         Map<String, String[]> result = new HashMap<>();
@@ -149,12 +149,12 @@ public class TableConfig {
 
     public static String[] rulesForCard(String typeId) {
         return CARD_RULES.getOrDefault(typeId, NONE)
-            .clone();
+                .clone();
     }
 
     public static String[] requiredRules(String rule) {
         return RULE_REQUIRES.getOrDefault(rule, NONE)
-            .clone();
+                .clone();
     }
 
     public void set(String rule, int value) {
@@ -183,7 +183,7 @@ public class TableConfig {
 
     private boolean requiresDiscardPile(boolean backSide) {
         for (Object2IntMap.Entry<CardFace> entry : mergedCounts(backSide, GameRules.DISCARD_PILE)
-            .object2IntEntrySet()) {
+                .object2IntEntrySet()) {
             if (entry.getIntValue() > 0) return true;
         }
         return false;
@@ -232,8 +232,8 @@ public class TableConfig {
         Integer override = counts.get(countKey(pack, entry));
         if (override != null) return override;
         boolean enabled = pack.backSideOnly
-            ? isPackEnabled(pack.backSideOf) || CardPack.FLIP.equals(pack.backSideOf) && defaultFlipBackEnabled()
-            : isPackEnabled(pack.id);
+                ? isPackEnabled(pack.backSideOf) || CardPack.FLIP.equals(pack.backSideOf) && defaultFlipBackEnabled()
+                : isPackEnabled(pack.id);
         return enabled ? entry.count() : 0;
     }
 
@@ -241,7 +241,7 @@ public class TableConfig {
         if (!getBool(GameRules.FLIP_MODE)) return false;
         for (String pack : packs) {
             if (!CardPack.FLIP.equals(pack) && !CardPack.backPacks(pack)
-                .isEmpty()) return false;
+                    .isEmpty()) return false;
         }
         return true;
     }
@@ -339,7 +339,7 @@ public class TableConfig {
         List<CardFace> faces = new ArrayList<>();
         CardType type = CardTypes.get(entry.typeId());
         int[] numbers = entry.numbers();
-        if (numbers.length == 0) numbers = new int[] { -1 };
+        if (numbers.length == 0) numbers = new int[]{-1};
         for (int number : numbers) {
             if (type.wild) {
                 faces.add(new CardFace(type.id, CardColor.WILD, number));
@@ -422,7 +422,7 @@ public class TableConfig {
         List<Card> deck = new ArrayList<>(cardCount);
         for (int i = 0; i < cardCount; i++) {
             deck.add(
-                new Card(i + 1, lightFaces.get(i % lightFaces.size()), darkFaces == null ? null : darkFaces.get(i)));
+                    new Card(i + 1, lightFaces.get(i % lightFaces.size()), darkFaces == null ? null : darkFaces.get(i)));
         }
         Collections.shuffle(deck, random);
         return deck;
@@ -469,9 +469,10 @@ public class TableConfig {
             if (def == null) continue;
             // Rules of the original mod were stored as booleans
             int value = rulesTag.typeOf(key) == 1 ? (rulesTag.getBoolean(key) ? 1 : 0)
-                : rulesTag.getInt(key);
+                    : rulesTag.getInt(key);
             // the points target used to be stored in hundreds
-            if (!tag.contains("version") && key.equals(GameRules.SCORE_TARGET) && value > 0 && value <= 20) value *= 100;
+            if (!tag.contains("version") && key.equals(GameRules.SCORE_TARGET) && value > 0 && value <= 20)
+                value *= 100;
             rules.put(key, def.clamp(value));
         }
         if (tag.contains("packs")) {

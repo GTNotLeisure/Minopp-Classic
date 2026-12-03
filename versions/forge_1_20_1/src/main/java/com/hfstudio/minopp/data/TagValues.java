@@ -9,7 +9,8 @@ import net.minecraft.nbt.Tag;
 
 public class TagValues {
 
-    private TagValues() {}
+    private TagValues() {
+    }
 
     public static String string(Tag value) {
         return value instanceof StringTag text ? text.getAsString() : "";

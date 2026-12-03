@@ -48,7 +48,8 @@ public class TableBlock extends Block implements EntityBlock {
 
     protected void interact(BlockState state, Level level, BlockPos pos, Player player) {
         BlockPos origin = state.getValue(PART).origin(pos);
-        if (level instanceof ServerLevel && level.getBlockEntity(origin) instanceof TableEntity table) table.use(player);
+        if (level instanceof ServerLevel && level.getBlockEntity(origin) instanceof TableEntity table)
+            table.use(player);
     }
 
     @Override
@@ -65,8 +66,8 @@ public class TableBlock extends Block implements EntityBlock {
         for (TablePart part : PARTS) {
             BlockPos pos = part.position(origin);
             if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                || !level.getBlockState(pos).canBeReplaced(context)
-                || player != null && !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) {
+                    || !level.getBlockState(pos).canBeReplaced(context)
+                    || player != null && !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) {
                 return null;
             }
         }
@@ -81,7 +82,8 @@ public class TableBlock extends Block implements EntityBlock {
         for (TablePart part : PARTS) {
             if (part != first) level.setBlock(part.position(origin), state.setValue(PART, part), Block.UPDATE_ALL);
         }
-        if (placer instanceof Player player && level.getBlockEntity(origin) instanceof TableEntity table) table.setOwner(player);
+        if (placer instanceof Player player && level.getBlockEntity(origin) instanceof TableEntity table)
+            table.setOwner(player);
     }
 
     public static boolean mayBreak(Player player, BlockPos pos, BlockState state) {

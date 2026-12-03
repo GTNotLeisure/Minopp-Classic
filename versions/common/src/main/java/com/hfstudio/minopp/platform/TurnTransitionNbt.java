@@ -5,7 +5,8 @@ import com.hfstudio.minopp.game.TurnTransition;
 
 public class TurnTransitionNbt {
 
-    private TurnTransitionNbt() {}
+    private TurnTransitionNbt() {
+    }
 
     public static GameData write(TurnTransition transition) {
         GameData tag = new GameData();
@@ -18,9 +19,9 @@ public class TurnTransitionNbt {
 
     public static TurnTransition read(GameData tag) {
         return new TurnTransition(
-            tag.getInt("fromSeat"),
-            tag.getInt("toSeat"),
-            tag.getBoolean("antiClockwise"),
-            tag.getInt("remainingTicks"));
+                tag.getInt("fromSeat"),
+                tag.getInt("toSeat"),
+                tag.getBoolean("antiClockwise"),
+                tag.getInt("remainingTicks"));
     }
 }

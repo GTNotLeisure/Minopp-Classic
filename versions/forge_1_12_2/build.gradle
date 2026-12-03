@@ -1,0 +1,59 @@
+plugins {
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
+    id 'xyz.wagyourtail.jvmdowngrader' version '2.0.1'
+}
+
+group = 'com.hfstudio.minopp'
+version = providers.gradleProperty('mod_version').getOrElse('0.0.0-dev')
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = uri('https://maven.minecraftforge.net/') }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+tasks.named('compileJava', JavaCompile) {
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+sourceSets.main.java.srcDirs '../../core/src/main/java', '../../shared/src/main/java'
+apply from: 'classic-mappings.gradle'
+
+tasks.named('jar') { from('../../LICENSE.txt') }
+tasks.named('shadeDowngradedApi') {
+    downgradeTo = JavaVersion.VERSION_1_8
+}
+tasks.named('reobfJar') {
+    destinationDirectory.set(layout.buildDirectory.dir('libs'))
+    inputJar = tasks.named('shadeDowngradedApi').flatMap { it.archiveFile }
+}
+for (def run in ['runClient', 'runServer']) {
+    tasks.named(run) {
+        def devJar = tasks.named('jar')
+        def java8Jar = tasks.named('shadeDowngradedApi')
+        classpath = classpath.minus(files(devJar)).plus(files(java8Jar))
+    }
+}
+for (def intermediate in ['jar', 'downgradeJar', 'shadeDowngradedApi']) {
+    tasks.named(intermediate) { destinationDirectory.set(layout.buildDirectory.dir('intermediates/jars')) }
+}
+tasks.named('processResources') {
+    from('../../src/main/resources/minopp.png')
+    inputs.property('modVersion', project.version)
+    filteringCharset = 'UTF-8'
+    filesMatching(['mcmod.info', 'version.properties']) { expand(modVersion: project.version) }
+    from('../../src/main/resources/assets/minopp') {
+        into 'assets/minopp'
+        include 'models/**', 'blockstates/**', 'textures/**', 'sounds/**', 'sounds.json', 'lang/**'
+        filesMatching('blockstates/*.json') { filter { it.replace('minopp:block/', 'minopp:') } }
+        eachFile { file -> file.path = file.path.toLowerCase(Locale.ROOT) }
+    }
+}

@@ -21,7 +21,7 @@ public class BotStrategy {
         this.game = Objects.requireNonNull(game, "game");
         this.player = Objects.requireNonNull(player, "player");
         if (game.tableEntity != null && game.tableEntity.getLevel() != null
-            && game.tableEntity.getLevel().isClientSide())
+                && game.tableEntity.getLevel().isClientSide())
             throw new IllegalStateException("Bot strategies require server-side hands");
         own = new Hand(game, player);
         for (CardPlayer member : game.players) {
@@ -82,9 +82,9 @@ public class BotStrategy {
         if (face.isWild()) score -= 25;
         if (useFlex) score -= 5;
         if (type == CardTypes.TRADE_HANDS || type == CardTypes.WILD_SWAP_HANDS
-            || face.isNumber() && face.number == 7
+                || face.isNumber() && face.number == 7
                 && game.config()
-                    .getBool(GameRules.SEVEN_ZERO)) {
+                .getBool(GameRules.SEVEN_ZERO)) {
             int smallest = player.hand.size();
             for (Hand other : hands) if (!allied(other.player)) smallest = Math.min(smallest, other.player.hand.size());
             score += (player.hand.size() - 1 - smallest) * 45;
@@ -103,24 +103,25 @@ public class BotStrategy {
             score += Math.max(0, 5 - ordinaryNext.hand.size()) * 16;
         if (type == CardTypes.FLIP) {
             score += own.reverseStrength - own.strength;
-            for (Hand other : hands) score += (allied(other.player) ? 1 : -1) * (other.reverseStrength - other.strength)
-                / Math.max(1, hands.size());
+            for (Hand other : hands)
+                score += (allied(other.player) ? 1 : -1) * (other.reverseStrength - other.strength)
+                        / Math.max(1, hands.size());
         }
         if (type.matchKey.equals("wild_draw4") && game.config()
-            .getBool(GameRules.CHALLENGE) && !useFlex && remainingColor(game.currentColor, card) > 0) score -= 90;
+                .getBool(GameRules.CHALLENGE) && !useFlex && remainingColor(game.currentColor, card) > 0) score -= 90;
         return score;
     }
 
     public void choose(Card card, PlayContext.PlayChoices choices) {
         CardType type = game.face(card)
-            .type();
+                .type();
         CardType.Choice required = type.choiceFor(choices.useFlex);
         if (required.needsColor()) choices.color = colorFor(card, choices.useFlex);
         if (required.targetCount() > 0) {
             List<Hand> targets = new ArrayList<>(hands);
             targets.sort(
-                Comparator.comparingInt(this::threat)
-                    .reversed());
+                    Comparator.comparingInt(this::threat)
+                            .reversed());
             choices.targets.clear();
             for (int i = 0; i < Math.min(required.targetCount(), targets.size()); i++)
                 choices.targets.add(targets.get(i).player.uuid);
@@ -142,8 +143,8 @@ public class BotStrategy {
             List<Card> candidates = new ArrayList<>(player.hand);
             candidates.removeIf(candidate -> candidate.uid == card.uid);
             candidates.sort(
-                Comparator.comparingInt(this::discardValue)
-                    .reversed());
+                    Comparator.comparingInt(this::discardValue)
+                            .reversed());
             choices.picks.clear();
             for (int i = 0; i < Math.min(count, candidates.size()); i++) choices.picks.add(candidates.get(i).uid);
         }
@@ -158,16 +159,16 @@ public class BotStrategy {
         CardFace face = game.face(card);
         CardType type = face.type();
         if (!type.choiceFor(useFlex)
-            .needsColor())
+                .needsColor())
             return type.keepsColor ? game.currentColor
-                : useFlex && face.flexColor != null ? face.flexColor : face.color;
+                    : useFlex && face.flexColor != null ? face.flexColor : face.color;
         CardColor best = game.colors()
-            .get(0);
+                .get(0);
         int bestScore = Integer.MIN_VALUE;
         CardPlayer next = successor(type, useFlex);
         for (CardColor color : game.colors()) {
             int score = remainingColor(color, card)
-                * (type == CardTypes.WILD_DISCARD_ALL || type == CardTypes.DOUBLE_DISCARD_ALL ? 50 : 10);
+                    * (type == CardTypes.WILD_DISCARD_ALL || type == CardTypes.DOUBLE_DISCARD_ALL ? 50 : 10);
             if (type == CardTypes.DOUBLE_DISCARD_ALL && color == face.color) score -= 1000;
             for (Hand other : hands) {
                 int count = other.colors[color.ordinal()] + other.wilds;
@@ -189,20 +190,20 @@ public class BotStrategy {
             CardFace face = entry.getKey();
             CardType type = face.type();
             boolean matchesColor = color == CardColor.WILD || face.color == color
-                || target.flex && face.flexColor == color;
+                    || target.flex && face.flexColor == color;
             boolean matchesSymbol = (!played.isWild() || played.type().keepsColor
-                || !played.type().matchAliases.isEmpty()) && face.sharesSymbol(played);
+                    || !played.type().matchAliases.isEmpty()) && face.sharesSymbol(played);
             boolean playable;
             if (draw) {
                 boolean stack = game.config()
-                    .getBool(GameRules.STACKING) && type.isDraw()
-                    && ((game.config()
+                        .getBool(GameRules.STACKING) && type.isDraw()
+                        && ((game.config()
                         .getBool(GameRules.STACK_ANY_DRAW)
                         || game.config()
-                            .getBool(GameRules.STACK_DRAW4_ON_DRAW2)) ? type.drawValue >= played.type().drawValue
-                                : type.drawValue == played.type().drawValue);
+                        .getBool(GameRules.STACK_DRAW4_ON_DRAW2)) ? type.drawValue >= played.type().drawValue
+                        : type.drawValue == played.type().drawValue);
                 playable = type.answersDraw || stack
-                    || game.config()
+                        || game.config()
                         .getBool(GameRules.DEFLECT_DRAW)
                         && (type.matchKey.equals("skip") || type.matchKey.equals("reverse"))
                         && (face.isWild() || matchesColor || matchesSymbol);
@@ -232,19 +233,19 @@ public class BotStrategy {
 
     private CardPlayer successor(CardType type, boolean useFlex) {
         if (type.fast || type == CardTypes.SKIP_EVERYONE
-            || type == CardTypes.BONUS_TURN
-            || type == CardTypes.PLAY_AGAIN_10
-            || useFlex && type == CardTypes.FLEX_SKIP) return player;
+                || type == CardTypes.BONUS_TURN
+                || type == CardTypes.PLAY_AGAIN_10
+                || useFlex && type == CardTypes.FLEX_SKIP) return player;
         boolean reverse = type.matchKey.equals("reverse") || type == CardTypes.AW_REVERSE
-            || type == CardTypes.WILD_REVERSE
-            || type == CardTypes.WILD_REVERSE_DRAW4
-            || type == CardTypes.WILD_REVERSE_DRAW8
-            || type == CardTypes.WILD_REVERSE_PLUS6
-            || type == CardTypes.REVERSE_DRAW2
-            || type == CardTypes.REVERSE_SKIP;
+                || type == CardTypes.WILD_REVERSE
+                || type == CardTypes.WILD_REVERSE_DRAW4
+                || type == CardTypes.WILD_REVERSE_DRAW8
+                || type == CardTypes.WILD_REVERSE_PLUS6
+                || type == CardTypes.REVERSE_DRAW2
+                || type == CardTypes.REVERSE_SKIP;
         int distance = type.matchKey.equals("skip") || type == CardTypes.WILD_SKIP
-            || type == CardTypes.AW_SKIP
-            || useFlex && type == CardTypes.FLEX_REVERSE ? 2 : 1;
+                || type == CardTypes.AW_SKIP
+                || useFlex && type == CardTypes.FLEX_REVERSE ? 2 : 1;
         if (type == CardTypes.AW_SKIP_TWO) distance = 3;
         if (reverse && hands.size() == 1) distance++;
         int direction = game.isAntiClockwise != reverse ? -1 : 1;
@@ -268,7 +269,7 @@ public class BotStrategy {
         private Hand(CardGame game, CardPlayer player) {
             this.player = player;
             flex = player.powerOn && game.config()
-                .getBool(GameRules.FLEX_POWER);
+                    .getBool(GameRules.FLEX_POWER);
             for (Card card : player.hand) {
                 CardFace face = game.face(card);
                 if (face.isHidden()) continue;
@@ -278,11 +279,11 @@ public class BotStrategy {
                 if (flex && face.flexColor != null && face.flexColor != face.color) colors[face.flexColor.ordinal()]++;
                 if (face.isNumber() && face.number >= 0 && face.number < numbers.length) numbers[face.number]++;
                 strength += face.isWild() ? 8
-                    : face.type()
+                        : face.type()
                         .isDraw() ? 4 : 1;
                 CardFace back = card.face(!game.darkSide);
                 if (!back.isHidden()) reverseStrength += back.isWild() ? 8
-                    : back.type()
+                        : back.type()
                         .isDraw() ? 4 : 1;
             }
         }

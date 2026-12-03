@@ -95,10 +95,10 @@ public class CardFace implements Comparable<CardFace> {
     public static CardFace fromTag(GameData tag) {
         CardColor color = CardColor.byId(tag.getString("c"));
         return new CardFace(
-            tag.getString("t"),
-            color == null ? CardColor.WILD : color,
-            tag.contains("n") ? tag.getInt("n") : -1,
-            CardColor.byId(tag.getString("f")));
+                tag.getString("t"),
+                color == null ? CardColor.WILD : color,
+                tag.contains("n") ? tag.getInt("n") : -1,
+                CardColor.byId(tag.getString("f")));
     }
 
     @Override

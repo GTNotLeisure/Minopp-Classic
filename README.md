@@ -243,6 +243,7 @@ Choose the JAR for your Minecraft version and loader on the [releases page](http
 | Minecraft | Loader used for the build | Project directory |
 |-----------|---------------------------|-------------------|
 | 1.7.10 | Forge 10.13.4.1614 | Repository root |
+| 1.12.2 | Forge 14.23.5.2847 | `versions/forge_1_12_2` |
 | 1.20.1 | Forge 47.4.28 | `versions/forge_1_20_1` |
 | 1.21 | NeoForge 21.0.167 | `versions/neoforge_1_21` |
 | 1.21.1 | NeoForge 21.1.244 | `versions/neoforge_1_21_1` |
@@ -250,7 +251,7 @@ Choose the JAR for your Minecraft version and loader on the [releases page](http
 
 ## 🧱 Building
 
-Run `./gradlew assemble` (Windows: `gradlew.bat assemble`) in the project directory above. The mod JAR is written to that project's `build/libs/`. Use JDK 17 for Forge 1.20.1, JDK 21 for NeoForge 1.21 and 1.21.1, and JDK 25 for Classic and NeoForge 26.3.
+Use JDK 17 for Forge 1.20.1, JDK 21 for NeoForge 1.21 and 1.21.1, and JDK 25 for Classic and NeoForge 26.3. Forge 1.12.2 uses JDK 25 to launch Gradle, with JDK 21 and JDK 8 available as toolchains. The resulting mod runs on Java 8.
 
 <hr>
 

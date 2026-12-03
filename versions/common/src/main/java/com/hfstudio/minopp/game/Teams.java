@@ -10,15 +10,16 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class Teams {
 
-    private Teams() {}
+    private Teams() {
+    }
 
     public static final int MAX_TEAMS = GameRules.MAX_TEAMS;
 
-    private static final ChatFormatting[] FORMATS = { ChatFormatting.RED, ChatFormatting.BLUE,
-        ChatFormatting.GREEN, ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD,
-        ChatFormatting.AQUA, ChatFormatting.LIGHT_PURPLE, ChatFormatting.WHITE, ChatFormatting.GRAY };
-    private static final int[] RGB = { 0xE04040, 0x3A6AE0, 0x3CB043, 0xE8C21E, 0x8A3AC8, 0xE88A1E, 0x2AC0D0, 0xE070C0,
-        0xE8E8E8, 0x8A8A8A };
+    private static final ChatFormatting[] FORMATS = {ChatFormatting.RED, ChatFormatting.BLUE,
+            ChatFormatting.GREEN, ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD,
+            ChatFormatting.AQUA, ChatFormatting.LIGHT_PURPLE, ChatFormatting.WHITE, ChatFormatting.GRAY};
+    private static final int[] RGB = {0xE04040, 0x3A6AE0, 0x3CB043, 0xE8C21E, 0x8A3AC8, 0xE88A1E, 0x2AC0D0, 0xE070C0,
+            0xE8E8E8, 0x8A8A8A};
 
     public static ChatFormatting format(int team) {
         return FORMATS[Math.floorMod(team, MAX_TEAMS)];

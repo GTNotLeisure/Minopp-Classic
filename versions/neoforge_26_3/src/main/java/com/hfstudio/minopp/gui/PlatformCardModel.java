@@ -11,7 +11,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlatformCardModel {
 
-    private PlatformCardModel() {}
+    private PlatformCardModel() {
+    }
 
     public static void apply(ItemStack stack, int id) {
         stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) id), List.of(), List.of(), List.of()));

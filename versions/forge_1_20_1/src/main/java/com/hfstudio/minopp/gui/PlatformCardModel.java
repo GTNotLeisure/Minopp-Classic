@@ -7,7 +7,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlatformCardModel {
 
-    private PlatformCardModel() {}
+    private PlatformCardModel() {
+    }
 
     public static void apply(ItemStack stack, int id) {
         stack.getOrCreateTag().putInt("CustomModelData", id);

@@ -28,12 +28,12 @@ def generateCardModels = tasks.register('generateCardModels') {
                 def model = "minopp:item/card/${key}"
                 lookup.append(key).append('=').append(id).append('\n')
                 writeJson("models/item/card/${key}.json", [
-                    parent: 'minopp:item/card_face',
-                    textures: [frame: "minopp:item/card/${frame}", symbol: "minopp:item/card/${symbol}"]
+                        parent  : 'minopp:item/card_face',
+                        textures: [frame: "minopp:item/card/${frame}", symbol: "minopp:item/card/${symbol}"]
                 ])
                 models << (modernItemFormat
-                    ? [threshold: id, model: [type: 'minecraft:model', model: model]]
-                    : [predicate: [custom_model_data: id], model: model])
+                        ? [threshold: id, model: [type: 'minecraft:model', model: model]]
+                        : [predicate: [custom_model_data: id], model: model])
             }
         }
         int baseCount = models.size()
@@ -44,21 +44,21 @@ def generateCardModels = tasks.register('generateCardModels') {
                     def key = "${frame.substring(6)}/${symbol}"
                     def model = "minopp:item/card/${theme}/${key}"
                     writeJson("models/item/card/${theme}/${key}.json", [
-                        parent: "minopp:item/card/${key}", textures: [frame: "minopp:item/card/${theme}/${frame}",
-                            back: "minopp:item/card/${theme}/back"]
+                            parent: "minopp:item/card/${key}", textures: [frame: "minopp:item/card/${theme}/${frame}",
+                                                                          back : "minopp:item/card/${theme}/back"]
                     ])
                     models << (modernItemFormat
-                        ? [threshold: id, model: [type: 'minecraft:model', model: model]]
-                        : [predicate: [custom_model_data: id], model: model])
+                            ? [threshold: id, model: [type: 'minecraft:model', model: model]]
+                            : [predicate: [custom_model_data: id], model: model])
                 }
             }
         }
         lookup.append("baseCount=").append(baseCount).append('\n')
         def fallback = 'minopp:item/hand_cards'
         if (modernItemFormat) {
-            writeJson('items/hand_cards.json', [model: [type: 'minecraft:range_dispatch',
-                property: 'minecraft:custom_model_data', index: 0, entries: models,
-                fallback: [type: 'minecraft:model', model: fallback]]])
+            writeJson('items/hand_cards.json', [model: [type    : 'minecraft:range_dispatch',
+                                                        property: 'minecraft:custom_model_data', index: 0, entries: models,
+                                                        fallback: [type: 'minecraft:model', model: fallback]]])
         }
         def hand = [parent: 'minecraft:item/generated', textures: [layer0: 'minopp:item/hand_cards']]
         if (!modernItemFormat) hand.overrides = models

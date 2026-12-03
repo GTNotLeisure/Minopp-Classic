@@ -29,13 +29,13 @@ public class DisplayConfig {
     public static Screen screen(Screen parent) {
         DisplayConfig config = FILE.instance();
         var category = ConfigCategory.createBuilder().name(Component.translatable("minopp.gui.config.display"))
-            .option(Option.<Theme>createBuilder().name(Component.translatable("minopp.gui.config.display.cardtheme"))
-                .binding(Theme.CLASSIC, () -> config.cardTheme, value -> config.cardTheme = value)
-                .controller(option -> EnumControllerBuilder.create(option).enumClass(Theme.class)).build())
-            .option(Option.<Boolean>createBuilder().name(Component.translatable("gui.minopp.pref.tableEffects"))
-                .binding(true, () -> config.tableEffects, value -> config.tableEffects = value)
-                .controller(BooleanControllerBuilder::create).build());
+                .option(Option.<Theme>createBuilder().name(Component.translatable("minopp.gui.config.display.cardtheme"))
+                        .binding(Theme.CLASSIC, () -> config.cardTheme, value -> config.cardTheme = value)
+                        .controller(option -> EnumControllerBuilder.create(option).enumClass(Theme.class)).build())
+                .option(Option.<Boolean>createBuilder().name(Component.translatable("gui.minopp.pref.tableEffects"))
+                        .binding(true, () -> config.tableEffects, value -> config.tableEffects = value)
+                        .controller(BooleanControllerBuilder::create).build());
         return YetAnotherConfigLib.createBuilder().title(Component.translatable("gui.minopp.settings.title"))
-            .category(category.build()).save(FILE::save).build().generateScreen(parent);
+                .category(category.build()).save(FILE::save).build().generateScreen(parent);
     }
 }

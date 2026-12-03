@@ -168,9 +168,9 @@ public class ActionReport {
         for (CardPlayer player : game.players) {
             if (!winners.contains(player)) {
                 result = result.append("\n")
-                    .append(
-                        player.eliminated ? Component.translatable("game.minopp.play.game_eliminated", player.name)
-                            : Component.translatable("game.minopp.play.game_nearly_won", player.name, player.hand.size()));
+                        .append(
+                                player.eliminated ? Component.translatable("game.minopp.play.game_eliminated", player.name)
+                                        : Component.translatable("game.minopp.play.game_nearly_won", player.name, player.hand.size()));
             }
         }
         return state(result);
@@ -182,5 +182,5 @@ public class ActionReport {
     }
 
     public static final ActionReport NO_GAME = ActionReport.builder()
-        .state(Component.translatable("game.minopp.play.no_game"));
+            .state(Component.translatable("game.minopp.play.no_game"));
 }

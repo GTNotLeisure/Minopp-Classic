@@ -1,0 +1,17 @@
+[
+  {
+    "modid": "minopp",
+    "name": "Mino++: Classic",
+    "description": "Multiplayer Mino card tables",
+    "version": "${modVersion}",
+    "mcversion": "1.12.2",
+    "logoFile": "minopp.png",
+    "authorList": [
+      "ABKQPO",
+      "Zbx1425",
+      "MalayP",
+      "DtHnAme",
+      "VengeancePC"
+    ]
+  }
+]

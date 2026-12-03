@@ -12,12 +12,12 @@ public record SettingsNetwork(TableSettings settings) implements CustomPacketPay
 
     private static final Type<SettingsNetwork> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("minopp", "settings"));
     private static final StreamCodec<FriendlyByteBuf, SettingsNetwork> CODEC = StreamCodec.of(
-        (buffer, message) -> message.settings.write(buffer), buffer -> new SettingsNetwork(TableSettings.read(buffer)));
+            (buffer, message) -> message.settings.write(buffer), buffer -> new SettingsNetwork(TableSettings.read(buffer)));
 
     public record Click(TableClick click) implements CustomPacketPayload {
         private static final Type<Click> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("minopp", "click"));
         private static final StreamCodec<FriendlyByteBuf, Click> CODEC = StreamCodec.of(
-            (buffer, message) -> message.click.write(buffer), buffer -> new Click(TableClick.read(buffer)));
+                (buffer, message) -> message.click.write(buffer), buffer -> new Click(TableClick.read(buffer)));
 
         @Override
         public Type<Click> type() {

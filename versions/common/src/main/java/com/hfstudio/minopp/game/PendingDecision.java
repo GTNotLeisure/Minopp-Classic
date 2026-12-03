@@ -43,19 +43,19 @@ public class PendingDecision {
 
     public PendingDecision(String typeId, UUID player, UUID source, long deadline, GameData data) {
         this(
-            UUID.randomUUID(),
-            Type.CUSTOM,
-            DecisionTypes.get(typeId)
-                .id(),
-            player,
-            source,
-            deadline,
-            automaticAnswerTime(),
-            Objects.requireNonNull(data, "data"));
+                UUID.randomUUID(),
+                Type.CUSTOM,
+                DecisionTypes.get(typeId)
+                        .id(),
+                player,
+                source,
+                deadline,
+                automaticAnswerTime(),
+                Objects.requireNonNull(data, "data"));
     }
 
     private PendingDecision(UUID id, Type type, String typeId, UUID player, UUID source, long deadline,
-        long automaticAnswerAfter, GameData data) {
+                            long automaticAnswerAfter, GameData data) {
         this.id = Objects.requireNonNull(id, "id");
         this.type = type;
         this.typeId = typeId;
@@ -98,22 +98,22 @@ public class PendingDecision {
     public static PendingDecision fromTag(GameData tag) {
         Type type = Type.valueOf(tag.getString("type"));
         String typeId = type == Type.CUSTOM ? DecisionTypes.get(tag.getString("typeId"))
-            .id() : type.name();
+                .id() : type.name();
         UUID player = NbtUtil.getUUID(tag, "player");
         UUID source = NbtUtil.hasUUID(tag, "source") ? NbtUtil.getUUID(tag, "source") : null;
         long deadline = tag.getLong("deadline");
         UUID id = NbtUtil.hasUUID(tag, "id") ? NbtUtil.getUUID(tag, "id")
-            : UUID.nameUUIDFromBytes(
+                : UUID.nameUUIDFromBytes(
                 (typeId + ":" + player + ":" + source + ":" + deadline).getBytes(StandardCharsets.UTF_8));
         PendingDecision d = new PendingDecision(
-            id,
-            type,
-            typeId,
-            player,
-            source,
-            deadline,
-            tag.contains("automaticAnswerAfter") ? tag.getLong("automaticAnswerAfter") : automaticAnswerTime(),
-            type == Type.CUSTOM ? tag.compound("data") : null);
+                id,
+                type,
+                typeId,
+                player,
+                source,
+                deadline,
+                tag.contains("automaticAnswerAfter") ? tag.getLong("automaticAnswerAfter") : automaticAnswerTime(),
+                type == Type.CUSTOM ? tag.compound("data") : null);
         d.answer = tag.contains("answer") ? tag.getInt("answer") : -1;
         if (NbtUtil.hasUUID(tag, "answerTarget")) d.answerTarget = NbtUtil.getUUID(tag, "answerTarget");
         return d;

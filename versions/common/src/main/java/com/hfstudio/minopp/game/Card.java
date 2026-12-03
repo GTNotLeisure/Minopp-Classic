@@ -44,9 +44,9 @@ public class Card implements Comparable<Card> {
 
     public static Card fromTag(GameData tag) {
         Card card = new Card(
-            tag.getInt("u"),
-            CardFace.fromTag(tag.compound("l")),
-            tag.contains("d") ? CardFace.fromTag(tag.compound("d")) : null);
+                tag.getInt("u"),
+                CardFace.fromTag(tag.compound("l")),
+                tag.contains("d") ? CardFace.fromTag(tag.compound("d")) : null);
         if (NbtUtil.hasUUID(tag, "o")) card.owner = NbtUtil.getUUID(tag, "o");
         return card;
     }

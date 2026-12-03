@@ -7,7 +7,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class StackData {
 
-    private StackData() {}
+    private StackData() {
+    }
 
     public static Tag get(ItemStack stack, String key) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);

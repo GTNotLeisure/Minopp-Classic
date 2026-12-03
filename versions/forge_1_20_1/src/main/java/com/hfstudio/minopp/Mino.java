@@ -46,8 +46,8 @@ public class Mino {
 
     private static final DeferredRegister<EntityType<?>> ACTORS = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "minopp");
     public static final RegistryObject<EntityType<TableBot>> BOT = ACTORS.register("auto_player",
-        () -> EntityType.Builder.<TableBot>of(TableBot::new, MobCategory.MISC).sized(0.5F, 1.8F)
-            .build("minopp:auto_player"));
+            () -> EntityType.Builder.<TableBot>of(TableBot::new, MobCategory.MISC).sized(0.5F, 1.8F)
+                    .build("minopp:auto_player"));
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BOT.get(), DefaultAttributes.getSupplier(EntityType.ARMOR_STAND));
@@ -55,7 +55,7 @@ public class Mino {
 
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, "minopp");
     public static final RegistryObject<MenuType<ChestMenu>> TABLE_MENU = MENUS.register("table",
-        () -> new MenuType<>(Mino::clientMenu, FeatureFlags.DEFAULT_FLAGS));
+            () -> new MenuType<>(Mino::clientMenu, FeatureFlags.DEFAULT_FLAGS));
 
     private static ChestMenu clientMenu(int id, Inventory inventory) {
         return new ChestMenu(TABLE_MENU.get(), id, inventory, new HandDisplay(), 6);
@@ -63,8 +63,8 @@ public class Mino {
 
     private static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("minopp")
-            .then(Commands.literal("set_table_award").requires(source -> source.hasPermission(2))
-                .executes(context -> TableCommands.award(context.getSource().getPlayerOrException()))));
+                .then(Commands.literal("set_table_award").requires(source -> source.hasPermission(2))
+                        .executes(context -> TableCommands.award(context.getSource().getPlayerOrException()))));
     }
 
     private static void chat(ServerChatEvent event) {
@@ -76,7 +76,8 @@ public class Mino {
     }
 
     private static void attack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && HandActions.attack(player, event.getTarget())) event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player && HandActions.attack(player, event.getTarget()))
+            event.setCanceled(true);
     }
 
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, "minopp");
@@ -89,7 +90,7 @@ public class Mino {
     public static final RegistryObject<Item> COUPON = ITEMS.register("coupon", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<BlockEntityType<MinoTableEntity>> TABLE_ENTITY = ENTITIES.register(
-        "mino_table", () -> BlockEntityType.Builder.of(MinoTableEntity::new, TABLE.get()).build(null));
+            "mino_table", () -> BlockEntityType.Builder.of(MinoTableEntity::new, TABLE.get()).build(null));
 
     public Mino(FMLJavaModLoadingContext context) {
         IEventBus bus = context.getModEventBus();

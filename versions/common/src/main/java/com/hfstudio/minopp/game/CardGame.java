@@ -101,17 +101,17 @@ public class CardGame {
     public float turnTransitionProgress() {
         if (turnTransition == null) return 1;
         float elapsed = tableEntity != null && tableEntity.getLevel() != null
-            && tableEntity.getLevel().isClientSide()
-            && decisions.isEmpty() ? Math.max(0, (System.nanoTime() - turnTimeSnapshot) / 50_000_000f) : 0;
+                && tableEntity.getLevel().isClientSide()
+                && decisions.isEmpty() ? Math.max(0, (System.nanoTime() - turnTimeSnapshot) / 50_000_000f) : 0;
         return turnTransition.progress(elapsed);
     }
 
     private void beginTurnTransition(int fromSeat, ResumePoint continuation) {
         turnTransition = new TurnTransition(
-            fromSeat,
-            currentPlayer().seat,
-            isAntiClockwise,
-            TurnTransition.DURATION_TICKS);
+                fromSeat,
+                currentPlayer().seat,
+                isAntiClockwise,
+                TurnTransition.DURATION_TICKS);
         transitionResume = continuation;
         turnTimeSnapshot = System.nanoTime();
     }
@@ -128,7 +128,8 @@ public class CardGame {
         HOLD
     }
 
-    private record DrawProgress(UUID player, int count, int attempts, int lastUid, boolean toMatch) {}
+    private record DrawProgress(UUID player, int count, int attempts, int lastUid, boolean toMatch) {
+    }
 
     public final Map<UUID, UUID> links = new HashMap<>();
     public UUID danceOwner;
@@ -189,8 +190,8 @@ public class CardGame {
             CardFace reverse = dark ? f : back;
             Card previous = existing.get(f);
             out.add(
-                previous != null && previous.light.equals(front) && Objects.equals(previous.dark, reverse) ? previous
-                    : new Card(debugUid++, front, reverse));
+                    previous != null && previous.light.equals(front) && Objects.equals(previous.dark, reverse) ? previous
+                            : new Card(debugUid++, front, reverse));
         }
         debugCatalogRevision = CardPack.revision();
         debugCatalogFlip = flip;
@@ -203,8 +204,8 @@ public class CardGame {
      */
     public boolean refreshDebugCatalog() {
         if (!debug || debugCatalogRevision == CardPack.revision() && debugCatalogFlip == rule(GameRules.FLIP_MODE)
-            && debugCatalogExpanded == rule(GameRules.EIGHT_COLORS)
-            && debugSide == darkSide) return false;
+                && debugCatalogExpanded == rule(GameRules.EIGHT_COLORS)
+                && debugSide == darkSide) return false;
         CardPlayer me = deAmputate(debugger);
         if (me == null) return false;
         Map<CardFace, Card> existing = new HashMap<>();
@@ -216,7 +217,7 @@ public class CardGame {
         List<Card> catalog = debugCards(darkSide, existing);
         debugSide = darkSide;
         if (catalog.size() == debugHand.size() && catalog.stream()
-            .allMatch(card -> previousUids.contains(card.uid))) return false;
+                .allMatch(card -> previousUids.contains(card.uid))) return false;
         for (Card card : catalog) previousUids.remove(card.uid);
         me.hand.removeIf(card -> previousUids.contains(card.uid));
         debugHand.clear();
@@ -227,13 +228,13 @@ public class CardGame {
 
     private static CardFace counterpart(CardFace f, Set<CardFace> other, boolean toDark) {
         CardColor color = f.color.side == (toDark ? CardColor.Side.DARK : CardColor.Side.LIGHT) ? f.color
-            : f.color.flipPartner();
+                : f.color.flipPartner();
         CardFace same = new CardFace(f.type().id, color, f.number);
         if (other.contains(same)) return same;
         for (CardFace o : other) if (o.color == color && o.isNumber() && o.number == Math.max(0, f.number)) return o;
         for (CardFace o : other) if (o.color == color) return o;
         return other.iterator()
-            .next();
+                .next();
     }
 
     public int debugShoutSeq;
@@ -246,20 +247,20 @@ public class CardGame {
     public static final List<String> DEBUG_RULES = GameRules.booleanIds();
 
     public static final List<String> DEBUG_ACTIONS = Arrays.asList(
-        "turn",
-        "next",
-        "hold",
-        "flip",
-        "reverse",
-        "color",
-        "penalty",
-        "others_draw",
-        "draw",
-        "shout",
-        "clear",
-        "refill",
-        "win",
-        "stop");
+            "turn",
+            "next",
+            "hold",
+            "flip",
+            "reverse",
+            "color",
+            "penalty",
+            "others_draw",
+            "draw",
+            "shout",
+            "clear",
+            "refill",
+            "win",
+            "stop");
 
     public ActionReport debugAction(String action) {
         CardPlayer me = deAmputate(debugger);
@@ -329,20 +330,21 @@ public class CardGame {
             }
             default -> {
                 GameRules.Rule r = action.startsWith("rule:") ? GameRules.get(action.substring(5)) : null;
-                if (r == null || !r.bool()) return report.fail(Component.translatable("game.minopp.debug.unknown", action));
+                if (r == null || !r.bool())
+                    return report.fail(Component.translatable("game.minopp.debug.unknown", action));
                 setDebugRule(r, !rule(r.id()));
                 restoreDebugHand();
                 return report.state(
-                    Component.translatable(
-                        rule(r.id()) ? "game.minopp.debug.rule_on" : "game.minopp.debug.rule_off",
-                        Component.translatable(r.langKey())));
+                        Component.translatable(
+                                rule(r.id()) ? "game.minopp.debug.rule_on" : "game.minopp.debug.rule_off",
+                                Component.translatable(r.langKey())));
             }
         }
         restoreDebugHand();
         if (report.shouldDestroyGame) return report;
         if (!hadDecisions) pauseForDecision(ResumePoint.HOLD);
         return report
-            .state(Component.translatable("game.minopp.debug.applied", Component.translatable("gui.minopp.debug.btn." + action)));
+                .state(Component.translatable("game.minopp.debug.applied", Component.translatable("gui.minopp.debug.btn." + action)));
     }
 
     private void setDebugRule(GameRules.Rule rule, boolean enabled) {
@@ -383,12 +385,12 @@ public class CardGame {
             darkSide = false;
             CardFace top = topCard == null ? null : topFace();
             currentColor = top != null && !top.isWild() ? top.color
-                : config().colors(false)
+                    : config().colors(false)
                     .get(0);
         }
         List<CardFace> pool = on ? new ArrayList<>(config().darkFaces()) : null;
         if (pool != null) Collections.shuffle(pool, random);
-        int[] next = { 0 };
+        int[] next = {0};
         UnaryOperator<Card> fix = c -> {
             if (c == null || (on ? c.dark != null : c.dark == null)) return c;
             return new Card(c.uid, c.light, on ? pool.get(next[0]++ % pool.size()) : null);
@@ -418,14 +420,14 @@ public class CardGame {
         }
         List<CardFace> l = new ArrayList<>(light), d = new ArrayList<>(dark);
         Comparator<CardFace> order = Comparator.comparingInt((CardFace f) -> f.type().sortOrder)
-            .thenComparingInt(f -> f.color.ordinal())
-            .thenComparingInt(f -> f.number);
+                .thenComparingInt(f -> f.color.ordinal())
+                .thenComparingInt(f -> f.number);
         l.sort(order);
         d.sort(order);
         List<CardFace[]> out = new ArrayList<>();
         int n = Math.max(l.size(), d.size());
         for (int i = 0; i < n; i++) {
-            out.add(new CardFace[] { l.get(i % l.size()), d.isEmpty() ? null : d.get(i % d.size()) });
+            out.add(new CardFace[]{l.get(i % l.size()), d.isEmpty() ? null : d.get(i % d.size())});
         }
         return out;
     }
@@ -477,7 +479,7 @@ public class CardGame {
         for (CardPlayer p : players) {
             if (p.uuid.equals(debugger)) continue;
             int taken = 0;
-            for (Iterator<Card> it = p.hand.iterator(); it.hasNext();) {
+            for (Iterator<Card> it = p.hand.iterator(); it.hasNext(); ) {
                 if (it.next().uid >= 2_000_000) {
                     it.remove();
                     taken++;
@@ -548,7 +550,7 @@ public class CardGame {
      * Answers exactly one pending request. Expired or stale replies leave the current decision unchanged.
      */
     public ActionReport answerDecision(CardPlayer player, UUID decisionId, int answer, UUID target) {
-        return answerDecision(player, decisionId, new int[] { answer }, target);
+        return answerDecision(player, decisionId, new int[]{answer}, target);
     }
 
     /**
@@ -662,7 +664,7 @@ public class CardGame {
         long required = (long) players.size() * Math.max(0, initialCardCount) + 1;
         if (deck.size() < required) {
             return ActionReport.builder(this, cardPlayer)
-                .panic(Component.translatable("game.minopp.play.deck_too_small", deck.size(), required));
+                    .panic(Component.translatable("game.minopp.play.deck_too_small", deck.size(), required));
         }
         for (int i = 0; i < initialCardCount; i++) {
             for (CardPlayer player : players) {
@@ -702,7 +704,7 @@ public class CardGame {
         if (separateDiscardPile) {
             for (int i = deck.size() - 1; i >= selected; i--) discardDeck.add(deck.get(i));
             deck.subList(selected, deck.size())
-                .clear();
+                    .clear();
         } else if (rejected > 0) {
             Collections.rotate(deck, rejected);
         }
@@ -727,9 +729,9 @@ public class CardGame {
         if (!official) return false;
         CardType type = face.type();
         return type.opening != null || type == CardTypes.SKIP
-            || type == CardTypes.REVERSE
-            || type == CardTypes.DRAW2
-            || type == CardTypes.WILD;
+                || type == CardTypes.REVERSE
+                || type == CardTypes.DRAW2
+                || type == CardTypes.WILD;
     }
 
     void applyOpening(CardFace face) {
@@ -763,7 +765,7 @@ public class CardGame {
         }
         if (currentPlayerPhase == PlayerActionPhase.CHAIN) {
             return face.isNumber() && !face.isWild() && face.number == chainNumber && !useFlex ? null
-                : "game.minopp.play.chain_only";
+                    : "game.minopp.play.chain_only";
         }
         if (currentPlayerPhase == PlayerActionPhase.BRING) {
             return !face.isWild() && face.color == currentColor && !useFlex ? null : "game.minopp.play.bring_only";
@@ -776,10 +778,10 @@ public class CardGame {
         if (pendingDraw > 0) {
             if (type.answersDraw) return null;
             if (rule(GameRules.DEFLECT_DRAW) && !useFlex
-                && (type.matchKey.equals("skip") || type.matchKey.equals("reverse"))
-                && (face.color == currentColor || face.isWild()
+                    && (type.matchKey.equals("skip") || type.matchKey.equals("reverse"))
+                    && (face.color == currentColor || face.isWild()
                     || face.symbolKey()
-                        .equals(topSymbolKey()))) {
+                    .equals(topSymbolKey()))) {
                 return null;
             }
             if (!type.isDraw() || useFlex) return "game.minopp.play.must_stack_or_draw";
@@ -797,7 +799,7 @@ public class CardGame {
         if (face.isWild()) {
             if (rule(GameRules.NO_BLUFFING) && type.matchKey.equals("wild_draw4") && !useFlex) {
                 boolean hasColor = player.hand.stream()
-                    .anyMatch(c -> c != card && face(c).color == currentColor && currentColor != CardColor.WILD);
+                        .anyMatch(c -> c != card && face(c).color == currentColor && currentColor != CardColor.WILD);
                 if (hasColor) return "game.minopp.play.rule_forbid";
             }
             return null;
@@ -807,7 +809,7 @@ public class CardGame {
         CardFace top = topFace();
         if (!top.isWild() || top.type().keepsColor || !top.type().matchAliases.isEmpty() || signNumber >= 0) {
             if (signNumber >= 0 ? face.symbolKey()
-                .equals(topSymbolKey()) : face.sharesSymbol(top)) return null;
+                    .equals(topSymbolKey()) : face.sharesSymbol(top)) return null;
         }
         return "game.minopp.play.invalid_card";
     }
@@ -860,8 +862,8 @@ public class CardGame {
         if (awaitingCutIn && !(identical && rule(GameRules.JUMP_IN))) return "game.minopp.play.not_match_cut";
         if (awaitingCutIn || playerIndex != currentPlayerIndex) {
             boolean jumpIn = rule(GameRules.JUMP_IN) && pendingDraw == 0
-                && identical
-                && playerIndex != currentPlayerIndex;
+                    && identical
+                    && playerIndex != currentPlayerIndex;
             return jumpIn ? checkCardRestrictions(player, card, false) : "game.minopp.play.not_your_turn";
         }
         return checkPlayable(player, card, useFlex);
@@ -869,7 +871,7 @@ public class CardGame {
 
     public boolean canPlay(CardPlayer player, Card card) {
         return checkPlayable(player, card, false) == null
-            || (rule(GameRules.FLEX_POWER) && player.powerOn && checkPlayable(player, card, true) == null);
+                || (rule(GameRules.FLEX_POWER) && player.powerOn && checkPlayable(player, card, true) == null);
     }
 
     public boolean isIdenticalToTop(Card card) {
@@ -925,17 +927,17 @@ public class CardGame {
             others.remove(cardPlayer);
             Set<UUID> selected = new HashSet<>();
             choices.targets.removeIf(
-                u -> !selected.add(u) || others.stream()
-                    .noneMatch(p -> p.uuid.equals(u)));
+                    u -> !selected.add(u) || others.stream()
+                            .noneMatch(p -> p.uuid.equals(u)));
             if (choices.targets.size() > choice.targetCount()) {
                 choices.targets.subList(choice.targetCount(), choices.targets.size())
-                    .clear();
+                        .clear();
             }
             while (choices.targets.size() < choice.targetCount() && !others.isEmpty()) {
                 CardPlayer pick = others.stream()
-                    .filter(p -> !choices.targets.contains(p.uuid))
-                    .min(Comparator.comparingInt(p -> p.hand.size()))
-                    .orElse(null);
+                        .filter(p -> !choices.targets.contains(p.uuid))
+                        .min(Comparator.comparingInt(p -> p.hand.size()))
+                        .orElse(null);
                 if (pick == null) break;
                 choices.targets.add(pick.uuid);
             }
@@ -1015,8 +1017,8 @@ public class CardGame {
                     List<CardPlayer> others = activePlayers();
                     others.remove(cardPlayer);
                     target = others.stream()
-                        .min(Comparator.comparingInt(p -> p.hand.size()))
-                        .orElse(null);
+                            .min(Comparator.comparingInt(p -> p.hand.size()))
+                            .orElse(null);
                 }
                 if (target != null) {
                     for (CardPlayer p : players) report.sound("minopp:game.hand_change", 500, p);
@@ -1043,30 +1045,30 @@ public class CardGame {
                 return report.shouldDestroyGame ? report : report.played();
             }
             if (!isCut && type.fast
-                && !useFlex
-                && speedLevel <= 1
-                && pendingDraw == 0
-                && decisions.isEmpty()
-                && !cardPlayer.hand.isEmpty()) {
+                    && !useFlex
+                    && speedLevel <= 1
+                    && pendingDraw == 0
+                    && decisions.isEmpty()
+                    && !cardPlayer.hand.isEmpty()) {
                 currentPlayerPhase = PlayerActionPhase.FAST;
                 return report.state(Component.translatable("game.minopp.play.fast", cardPlayer.name));
             }
             if (!isCut && !brought
-                && speedLevel <= 1
-                && rule(GameRules.BRING_CARD)
-                && !face.isNumber()
-                && !face.isWild()
-                && !useFlex
-                && decisions.isEmpty()
-                && hasColor(cardPlayer, currentColor)) {
+                    && speedLevel <= 1
+                    && rule(GameRules.BRING_CARD)
+                    && !face.isNumber()
+                    && !face.isWild()
+                    && !useFlex
+                    && decisions.isEmpty()
+                    && hasColor(cardPlayer, currentColor)) {
                 currentPlayerPhase = PlayerActionPhase.BRING;
                 return report.bring();
             }
             if (!isCut && rule(GameRules.MULTI_PLAY)
-                && face.isNumber()
-                && !face.isWild()
-                && pendingDraw == 0
-                && hasNumber(cardPlayer, face.number)) {
+                    && face.isNumber()
+                    && !face.isWild()
+                    && pendingDraw == 0
+                    && hasNumber(cardPlayer, face.number)) {
                 currentPlayerPhase = PlayerActionPhase.CHAIN;
                 chainNumber = face.number;
                 return report.chain(face.number);
@@ -1086,10 +1088,11 @@ public class CardGame {
         if (report.shouldDestroyGame) return report;
         CardPlayer survivor = null;
         int active = 0;
-        for (CardPlayer player : players) if (!player.eliminated) {
-            survivor = player;
-            active++;
-        }
+        for (CardPlayer player : players)
+            if (!player.eliminated) {
+                survivor = player;
+                active++;
+            }
         if (active == 1 && !debug) return win(survivor, report);
         if (active == 0) return report.panic(Component.translatable("game.minopp.play.deck_depleted"));
         return null;
@@ -1125,7 +1128,7 @@ public class CardGame {
         cardPlayer.coinLocked = true;
 
         if (currentPlayerPhase == PlayerActionPhase.SPEED
-            || speedLevel > 1 && pendingDraw == 0 && currentPlayerPhase == PlayerActionPhase.DISCARD_HAND) {
+                || speedLevel > 1 && pendingDraw == 0 && currentPlayerPhase == PlayerActionPhase.DISCARD_HAND) {
             int amount = speedLevel;
             speedLevel = 1;
             drawCards(cardPlayer, amount, report);
@@ -1134,14 +1137,14 @@ public class CardGame {
             if (end != null) return end;
             advanceTurn(report);
             return report.shouldDestroyGame ? report
-                : report.state(Component.translatable("game.minopp.play.crash", cardPlayer.name, amount));
+                    : report.state(Component.translatable("game.minopp.play.crash", cardPlayer.name, amount));
         }
         if (currentPlayerPhase == PlayerActionPhase.CHAIN || currentPlayerPhase == PlayerActionPhase.BRING
-            || currentPlayerPhase == PlayerActionPhase.FAST) {
+                || currentPlayerPhase == PlayerActionPhase.FAST) {
             report.sound(GameSounds.PASS, 0);
             advanceTurn(report);
             return report.shouldDestroyGame ? report
-                : report.state(Component.translatable("game.minopp.play.chain_end", cardPlayer.name));
+                    : report.state(Component.translatable("game.minopp.play.chain_end", cardPlayer.name));
         }
         if (currentPlayerPhase == PlayerActionPhase.DISCARD_DRAWN) {
             report.sound(GameSounds.PASS, 0);
@@ -1161,7 +1164,7 @@ public class CardGame {
     }
 
     private ActionReport continueDraw(CardPlayer cardPlayer, int drawn, int attempts, Card last, boolean toMatch,
-        ActionReport report) {
+                                      ActionReport report) {
         int limit = toMatch ? 40 : 1;
         while (attempts < limit && (attempts == 0 || last != null && !canPlay(cardPlayer, last))) {
             List<Card> got = drawCards(cardPlayer, 1, report);
@@ -1192,7 +1195,7 @@ public class CardGame {
         boolean playable = last != null && !isDebugger(cardPlayer) && canPlay(cardPlayer, last);
         if (playable && rule(GameRules.FORCED_PLAY)) {
             PlayContext.PlayChoices choices = AutoPlayer
-                .defaultChoices(this, cardPlayer, last, checkPlayable(cardPlayer, last, false) != null);
+                    .defaultChoices(this, cardPlayer, last, checkPlayable(cardPlayer, last, false) != null);
             currentPlayerPhase = PlayerActionPhase.DISCARD_DRAWN;
             drawnCardUid = last.uid;
             ActionReport playReport = playCard(cardPlayer, last.uid, choices);
@@ -1243,7 +1246,7 @@ public class CardGame {
         if (srcPlayer == null || srcPlayer.eliminated || targetPlayer == null || targetPlayer.eliminated)
             return report.fail(Component.translatable("game.minopp.play.no_player"));
         if (players.get(currentPlayerIndex)
-            .equals(targetPlayer)) {
+                .equals(targetPlayer)) {
             return report.fail(Component.translatable("game.minopp.play.doubt_target_playing"));
         } else if (srcPlayer.equals(targetPlayer)) {
             return report.fail(Component.translatable("game.minopp.play.doubt_target_self"));
@@ -1259,7 +1262,7 @@ public class CardGame {
             targetPlayer.hasShoutedMino = true;
             report.sound("minopp:game.doubt_success", 0);
             return report
-                .messageAll(Component.translatable("game.minopp.play.doubt_success", srcPlayer.name, targetPlayer.name));
+                    .messageAll(Component.translatable("game.minopp.play.doubt_success", srcPlayer.name, targetPlayer.name));
         }
     }
 
@@ -1268,9 +1271,9 @@ public class CardGame {
         PendingDecision d = decisionFor(player.uuid);
         CardPlayer participant = deAmputate(player.uuid);
         if (d == null || !d.id.equals(decisionId)
-            || participant == null
-            || participant.eliminated
-            || System.currentTimeMillis() >= d.deadline) {
+                || participant == null
+                || participant.eliminated
+                || System.currentTimeMillis() >= d.deadline) {
             return report.fail(Component.translatable("game.minopp.play.no_decision"));
         }
         if (answers == null || answers.length == 0 || d.type != PendingDecision.Type.CUSTOM && answers.length != 1) {
@@ -1281,8 +1284,8 @@ public class CardGame {
             int oldAnswer = d.answer;
             UUID oldTarget = d.answerTarget;
             boolean accepted = DecisionTypes.get(d.typeId)
-                .handler()
-                .answerAll(this, d, answers, target);
+                    .handler()
+                    .answerAll(this, d, answers, target);
             if (!accepted) {
                 d.answer = oldAnswer;
                 d.answerTarget = oldTarget;
@@ -1300,7 +1303,8 @@ public class CardGame {
             }
             d.answer = answer;
         } else {
-            if (answer != 0 && answer != 1) return report.fail(Component.translatable("game.minopp.play.invalid_target"));
+            if (answer != 0 && answer != 1)
+                return report.fail(Component.translatable("game.minopp.play.invalid_target"));
             d.answer = answer;
         }
         return resolveDecisionsIfDone(report);
@@ -1325,20 +1329,20 @@ public class CardGame {
         switch (d.type) {
             case CUSTOM -> {
                 DecisionTypes.get(d.typeId)
-                    .handler()
-                    .answerAutomatically(this, d);
+                        .handler()
+                        .answerAutomatically(this, d);
                 if (!d.isAnswered())
                     throw new IllegalStateException("Automatic answer did not complete decision: " + d.typeId);
             }
             case CHALLENGE -> d.answer = BotDifficulty.forPlayer(this, p) == BotDifficulty.HIGH
-                ? challengeableHadColor ? 1 : 0
-                : p != null && p.hand.size() > 6 && random.nextFloat() < 0.35f ? 1 : 0;
+                    ? challengeableHadColor ? 1 : 0
+                    : p != null && p.hand.size() > 6 && random.nextFloat() < 0.35f ? 1 : 0;
             case ROULETTE_COLOR -> d.answer = (p != null ? mostCommonColor(p) : colors().get(0)).ordinal();
             case POINT_TAKEN -> {
                 List<CardPlayer> others = activePlayers();
                 others.removeIf(o -> o.uuid.equals(d.player));
                 d.answerTarget = others.isEmpty() ? d.player
-                    : others.stream()
+                        : others.stream()
                         .min(Comparator.comparingInt(o -> o.hand.size()))
                         .get().uuid;
             }
@@ -1347,7 +1351,8 @@ public class CardGame {
 
     private ActionReport resolveDecisionsIfDone(ActionReport report) {
         for (PendingDecision decision : decisions) {
-            if (!decision.isAnswered()) return report.state(Component.translatable("game.minopp.play.waiting_decision"));
+            if (!decision.isAnswered())
+                return report.state(Component.translatable("game.minopp.play.waiting_decision"));
         }
         List<PendingDecision> done = List.copyOf(decisions);
         DecisionTypes.Continuation continuation = decisionContinuation;
@@ -1357,8 +1362,8 @@ public class CardGame {
         switch (first.type) {
             case CUSTOM -> {
                 DecisionTypes.get(first.typeId)
-                    .handler()
-                    .resolve(this, done, report);
+                        .handler()
+                        .resolve(this, done, report);
                 TargetedEffects.resume(this, report);
                 if (report.shouldDestroyGame) return report;
                 ActionReport end = checkEndConditions(currentPlayer(), report);
@@ -1378,11 +1383,11 @@ public class CardGame {
                 int count = drawUntilColor(victim, color, report);
                 currentColor = color;
                 report.messageAll(
-                    Component.translatable(
-                        "game.minopp.play.roulette",
-                        victim.name,
-                        Component.translatable(color.langKey()),
-                        count));
+                        Component.translatable(
+                                "game.minopp.play.roulette",
+                                victim.name,
+                                Component.translatable(color.langKey()),
+                                count));
                 currentPlayerIndex = players.indexOf(victim);
                 ActionReport end = checkEndConditions(victim, report);
                 if (end != null) return end;
@@ -1554,14 +1559,16 @@ public class CardGame {
                     return;
                 }
                 Card last = null;
-                for (Card held : player.hand) if (held.uid == progress.lastUid) {
-                    last = held;
-                    break;
-                }
+                for (Card held : player.hand)
+                    if (held.uid == progress.lastUid) {
+                        last = held;
+                        break;
+                    }
                 continueDraw(player, progress.count, progress.attempts, last, progress.toMatch, report);
             }
             case ADVANCE -> advanceTurn(report);
-            case HOLD -> {}
+            case HOLD -> {
+            }
             case NONE -> {
                 if (continuation == DecisionTypes.Continuation.RESUME_TURN) resumeTurn(report, again);
                 else advanceTurn(report);
@@ -1602,15 +1609,15 @@ public class CardGame {
     private void resolvePenaltyFor(CardPlayer current, ActionReport report) {
         if (pendingDraw <= 0) return;
         boolean canAnswer = current.hand.stream()
-            .anyMatch(c -> canPlay(current, c));
+                .anyMatch(c -> canPlay(current, c));
         if (canAnswer) return;
         if (rule(GameRules.CHALLENGE) && challengeable != null && !challengeable.equals(current.uuid)) {
             decisions.add(
-                new PendingDecision(
-                    PendingDecision.Type.CHALLENGE,
-                    current.uuid,
-                    challengeable,
-                    System.currentTimeMillis() + DECISION_TIMEOUT_MS));
+                    new PendingDecision(
+                            PendingDecision.Type.CHALLENGE,
+                            current.uuid,
+                            challengeable,
+                            System.currentTimeMillis() + DECISION_TIMEOUT_MS));
             return;
         }
         int penalty = takePendingDraw(current, report);
@@ -1661,8 +1668,8 @@ public class CardGame {
         player = deAmputate(player);
         if (player == null || player.eliminated) return;
         int actions = (int) player.hand.stream()
-            .filter(c -> !face(c).isNumber() || face(c).isWild())
-            .count();
+                .filter(c -> !face(c).isNumber() || face(c).isWild())
+                .count();
         int from = players.indexOf(player);
         CardPlayer next = players.get(nextActiveIndex(from < 0 ? currentPlayerIndex : from));
         shownUntil.put(player.uuid, System.currentTimeMillis() + HAND_REVEAL_MS);
@@ -1693,7 +1700,7 @@ public class CardGame {
     public ActionReport useCoin(CardPlayer player, boolean flip) {
         CardPlayer member = player == null ? null : deAmputate(player.uuid);
         if (member == null || member.eliminated) return ActionReport.builder(this, player)
-            .fail(Component.translatable("game.minopp.play.no_player"));
+                .fail(Component.translatable("game.minopp.play.no_player"));
         try {
             return useCoinInner(member, flip);
         } finally {
@@ -1703,7 +1710,8 @@ public class CardGame {
 
     private ActionReport useCoinInner(CardPlayer player, boolean flip) {
         ActionReport report = ActionReport.builder(this, player);
-        if (!flip && isTurnTransitioning()) return report.fail(Component.translatable("game.minopp.play.turn_transition"));
+        if (!flip && isTurnTransitioning())
+            return report.fail(Component.translatable("game.minopp.play.turn_transition"));
         if (!decisions.isEmpty()) return report.fail(Component.translatable("game.minopp.play.waiting_decision"));
         if (!rule(GameRules.COINS)) return report.fail(Component.translatable("game.minopp.coin.off"));
         boolean preview = isDebugger(player);
@@ -1713,8 +1721,8 @@ public class CardGame {
             player.coinNoMercy = !player.coinNoMercy;
             report.sound("minecraft:ui.button.click", 0, 0.6f, 1.6f);
             return report.state(
-                Component.translatable(
-                    player.coinNoMercy ? "game.minopp.coin.side_no_mercy" : "game.minopp.coin.side_mercy"));
+                    Component.translatable(
+                            player.coinNoMercy ? "game.minopp.coin.side_no_mercy" : "game.minopp.coin.side_mercy"));
         }
         if (players.indexOf(player) != currentPlayerIndex || awaitingCutIn) {
             return report.fail(Component.translatable("game.minopp.play.not_your_turn"));
@@ -1762,15 +1770,16 @@ public class CardGame {
     private long revealUntil;
     private static final long HAND_REVEAL_MS = 15_000;
 
-    private record HandPeek(UUID viewer, UUID target) {}
+    private record HandPeek(UUID viewer, UUID target) {
+    }
 
     public boolean showsHand(CardPlayer viewer, CardPlayer holder) {
         if (viewer == null || viewer.eliminated || holder.eliminated) return false;
         long now = System.currentTimeMillis();
         return viewer.equals(holder) || isPeeking(viewer.uuid)
-            || revealOneTurns > 0 && holder.uuid.equals(revealedOne)
-            || shownUntil.getOrDefault(holder.uuid, 0L) > now
-            || targetedPeeks.getLong(new HandPeek(viewer.uuid, holder.uuid)) > now;
+                || revealOneTurns > 0 && holder.uuid.equals(revealedOne)
+                || shownUntil.getOrDefault(holder.uuid, 0L) > now
+                || targetedPeeks.getLong(new HandPeek(viewer.uuid, holder.uuid)) > now;
     }
 
     public boolean isPeeking(UUID viewer) {
@@ -1795,9 +1804,9 @@ public class CardGame {
         CardPlayer partner = null;
         for (CardPlayer p : players) {
             if (p != player && !p.eliminated
-                && p.team == player.team
-                && p.hand.size() >= 2
-                && (partner == null || p.hand.size() > partner.hand.size())) partner = p;
+                    && p.team == player.team
+                    && p.hand.size() >= 2
+                    && (partner == null || p.hand.size() > partner.hand.size())) partner = p;
         }
         if (partner == null) return false;
         int n = partner.hand.size() / 2;
@@ -1903,10 +1912,10 @@ public class CardGame {
             }
         }
         report.messageAll(
-            Component.translatable(
-                "game.minopp.play.surprise",
-                player.name,
-                Component.translatable("game.minopp.play.surprise." + key)));
+                Component.translatable(
+                        "game.minopp.play.surprise",
+                        player.name,
+                        Component.translatable("game.minopp.play.surprise." + key)));
     }
 
     public void cardStorm(CardPlayer player, ActionReport report) {
@@ -2010,8 +2019,8 @@ public class CardGame {
         return false;
     }
 
-    private static final int[] BLAST = { 0, 0, 0, 0, 1, 1, 2, 3, 4, 6 };
-    private static final int[] BLAST_ALL = { 0, 0, 0, 1, 1, 2, 3 };
+    private static final int[] BLAST = {0, 0, 0, 0, 1, 1, 2, 3, 4, 6};
+    private static final int[] BLAST_ALL = {0, 0, 0, 1, 1, 2, 3};
 
     public void blaster(CardPlayer player, ActionReport report) {
         CardPlayer victim = nextPlayer();
@@ -2065,10 +2074,10 @@ public class CardGame {
         player = deAmputate(player);
         target = deAmputate(target);
         if (player == null || target == null
-            || player.eliminated
-            || target.eliminated
-            || target.equals(player)
-            || target.hand.isEmpty()) return;
+                || player.eliminated
+                || target.eliminated
+                || target.equals(player)
+                || target.hand.isEmpty()) return;
         Card c = target.hand.remove(random.nextInt(target.hand.size()));
         c.owner = player.uuid;
         player.hand.add(c);
@@ -2110,14 +2119,14 @@ public class CardGame {
         player = deAmputate(player);
         target = deAmputate(target);
         if (player == null || target == null
-            || player.eliminated
-            || target.eliminated
-            || target.equals(player)
-            || target.hand.isEmpty()) return;
+                || player.eliminated
+                || target.eliminated
+                || target.equals(player)
+                || target.hand.isEmpty()) return;
         Card taken = target.hand.remove(random.nextInt(target.hand.size()));
         Card give = player.hand.stream()
-            .max(Comparator.comparingInt(this::cardPoints))
-            .orElse(null);
+                .max(Comparator.comparingInt(this::cardPoints))
+                .orElse(null);
         taken.owner = player.uuid;
         player.hand.add(taken);
         if (give != null) {
@@ -2331,7 +2340,7 @@ public class CardGame {
 
     private boolean holdsColor(CardPlayer p, CardColor color) {
         return p.hand.stream()
-            .anyMatch(c -> !face(c).isWild() && face(c).color == color);
+                .anyMatch(c -> !face(c).isWild() && face(c).color == color);
     }
 
     public void trickWild(CardPlayer player, CardColor color, ActionReport report) {
@@ -2374,9 +2383,10 @@ public class CardGame {
 
     public int handPoints(Collection<CardPlayer> losers) {
         int total = 0;
-        for (CardPlayer p : losers) for (Card c : p.hand) {
-            total = (int) Math.min(CardType.INFINITE_POINTS, (long) total + cardPoints(c));
-        }
+        for (CardPlayer p : losers)
+            for (Card c : p.hand) {
+                total = (int) Math.min(CardType.INFINITE_POINTS, (long) total + cardPoints(c));
+            }
         return total;
     }
 
@@ -2399,7 +2409,7 @@ public class CardGame {
         challengeable = player.uuid;
         CardColor before = colorBeforePlay;
         challengeableHadColor = before != null && before != CardColor.WILD
-            && player.hand.stream()
+                && player.hand.stream()
                 .anyMatch(c -> face(c).color == before);
     }
 
@@ -2428,21 +2438,21 @@ public class CardGame {
         int discarded = before - player.hand.size();
         if (discarded == 0) return;
         report.messageAll(
-            Component.translatable(
-                "game.minopp.play.discard_all",
-                player.name,
-                discarded,
-                Component.translatable(color.langKey())));
+                Component.translatable(
+                        "game.minopp.play.discard_all",
+                        player.name,
+                        discarded,
+                        Component.translatable(color.langKey())));
     }
 
     public void startColorRoulette(CardPlayer player) {
         CardPlayer victim = nextPlayer();
         decisions.add(
-            new PendingDecision(
-                PendingDecision.Type.ROULETTE_COLOR,
-                victim.uuid,
-                player.uuid,
-                System.currentTimeMillis() + DECISION_TIMEOUT_MS));
+                new PendingDecision(
+                        PendingDecision.Type.ROULETTE_COLOR,
+                        victim.uuid,
+                        player.uuid,
+                        System.currentTimeMillis() + DECISION_TIMEOUT_MS));
         currentPlayerIndex = players.indexOf(victim);
         deferAdvance = true;
     }
@@ -2495,7 +2505,7 @@ public class CardGame {
 
     private void normalizePower() {
         if (activePlayers().stream()
-            .noneMatch(p -> p.powerOn)) {
+                .noneMatch(p -> p.powerOn)) {
             for (CardPlayer p : players) p.powerOn = true;
         }
     }
@@ -2514,7 +2524,7 @@ public class CardGame {
         links.remove(a.uuid);
         links.remove(b.uuid);
         links.values()
-            .removeIf(u -> u.equals(a.uuid) || u.equals(b.uuid));
+                .removeIf(u -> u.equals(a.uuid) || u.equals(b.uuid));
         links.put(a.uuid, b.uuid);
         links.put(b.uuid, a.uuid);
         report.messageAll(Component.translatable("game.minopp.play.linked", a.name, b.name));
@@ -2578,9 +2588,9 @@ public class CardGame {
         for (CardPlayer p : activePlayers()) {
             if (p.equals(player)) continue;
             Card match = p.hand.stream()
-                .filter(c -> face(c).color == color)
-                .findFirst()
-                .orElse(null);
+                    .filter(c -> face(c).color == color)
+                    .findFirst()
+                    .orElse(null);
             if (match != null) {
                 p.hand.remove(match);
                 match.owner = p.uuid;
@@ -2727,11 +2737,11 @@ public class CardGame {
         player = deAmputate(player);
         if (player == null || player.eliminated) return;
         long sevens = player.hand.stream()
-            .filter(c -> {
-                CardFace f = face(c);
-                return f.isNumber() && f.number == 7;
-            })
-            .count();
+                .filter(c -> {
+                    CardFace f = face(c);
+                    return f.isNumber() && f.number == 7;
+                })
+                .count();
         luckyPlayer = player.uuid;
         luckySeq++;
         if (sevens >= 3 || random.nextBoolean()) {
@@ -2754,9 +2764,9 @@ public class CardGame {
         initiator = deAmputate(initiator);
         target = deAmputate(target);
         if (initiator == null || target == null
-            || initiator.eliminated
-            || target.eliminated
-            || initiator.equals(target)) return;
+                || initiator.eliminated
+                || target.eliminated
+                || initiator.equals(target)) return;
         List<Card> a = new ArrayList<>(initiator.hand);
         initiator.hand.clear();
         initiator.hand.addAll(target.hand);
@@ -2836,7 +2846,7 @@ public class CardGame {
 
     private int turnTimeLimitTicks() {
         return GameRules.get(GameRules.TURN_TIME_LIMIT)
-            .clamp(config().getInt(GameRules.TURN_TIME_LIMIT)) * 20;
+                .clamp(config().getInt(GameRules.TURN_TIME_LIMIT)) * 20;
     }
 
     private void resetTurnTimer() {
@@ -2866,9 +2876,9 @@ public class CardGame {
         resetTurnTimer();
         ActionReport report = TIMEOUT_PLAYER.playAtGame(this, player, null);
         if (!report.isFail && !report.shouldDestroyGame
-            && currentPlayer().equals(player)
-            && serial == turnSerial
-            && (suspendedDraw != null || currentPlayerPhase == PlayerActionPhase.DISCARD_DRAWN)) {
+                && currentPlayer().equals(player)
+                && serial == turnSerial
+                && (suspendedDraw != null || currentPlayerPhase == PlayerActionPhase.DISCARD_DRAWN)) {
             automaticDrawPlayer = player.uuid;
         }
         return report;
@@ -2882,11 +2892,11 @@ public class CardGame {
         boolean expired = revealUntil > 0 && revealUntil <= now;
         if (expired) revealUntil = 0;
         expired |= peekUntil.values()
-            .removeIf(until -> until <= now);
+                .removeIf(until -> until <= now);
         expired |= shownUntil.values()
-            .removeIf(until -> until <= now);
+                .removeIf(until -> until <= now);
         expired |= targetedPeeks.values()
-            .removeIf((long until) -> until <= now);
+                .removeIf((long until) -> until <= now);
         ActionReport report = tickActionTimers();
         return report != null || !expired ? report : ActionReport.builder(this, currentPlayer());
     }
@@ -2913,7 +2923,7 @@ public class CardGame {
         }
         if (automaticDrawPlayer != null) {
             boolean finishDraw = automaticDrawPlayer.equals(currentPlayer().uuid)
-                && currentPlayerPhase == PlayerActionPhase.DISCARD_DRAWN;
+                    && currentPlayerPhase == PlayerActionPhase.DISCARD_DRAWN;
             automaticDrawPlayer = null;
             if (finishDraw) return playAfterTimeout();
         }
@@ -2977,7 +2987,7 @@ public class CardGame {
             debugDrawn.addAll(drawn);
             debugDrawSeq += shown;
             if (debugDrawn.size() > 12) debugDrawn.subList(0, debugDrawn.size() - 12)
-                .clear();
+                    .clear();
         } else {
             for (int i = 0; i < count; i++) {
                 if (deck.isEmpty()) reshuffle();
@@ -3019,7 +3029,7 @@ public class CardGame {
             p.hand.clear();
             links.remove(p.uuid);
             links.values()
-                .removeIf(u -> u.equals(p.uuid));
+                    .removeIf(u -> u.equals(p.uuid));
             report.messageAll(Component.translatable("game.minopp.play.mercy", p.name, limit));
             GameSounds.elimination(report);
         }
@@ -3076,10 +3086,10 @@ public class CardGame {
         for (PendingDecision decision : batch) {
             CardPlayer player = deAmputate(decision.player);
             if (decision.type != PendingDecision.Type.CUSTOM || !typeId.equals(decision.typeId)
-                || player == null
-                || player.eliminated
-                || decision.isAnswered()
-                || !participants.add(decision.player)) {
+                    || player == null
+                    || player.eliminated
+                    || decision.isAnswered()
+                    || !participants.add(decision.player)) {
                 throw new IllegalArgumentException("Invalid custom decision batch");
             }
             DecisionTypes.get(typeId);
@@ -3150,8 +3160,8 @@ public class CardGame {
             GameData peek = peeks.compound(i);
             if (NbtUtil.hasUUID(peek, "viewer") && NbtUtil.hasUUID(peek, "target") && peek.getLong("until") > now) {
                 targetedPeeks.put(
-                    new HandPeek(NbtUtil.getUUID(peek, "viewer"), NbtUtil.getUUID(peek, "target")),
-                    peek.getLong("until"));
+                        new HandPeek(NbtUtil.getUUID(peek, "viewer"), NbtUtil.getUUID(peek, "target")),
+                        peek.getLong("until"));
             }
         }
         if (tag.contains("resumePoint")) resumePoint = ResumePoint.valueOf(tag.getString("resumePoint"));
@@ -3162,11 +3172,11 @@ public class CardGame {
         if (tag.contains("suspendedDraw", 10)) {
             GameData draw = tag.compound("suspendedDraw");
             suspendedDraw = new DrawProgress(
-                NbtUtil.getUUID(draw, "player"),
-                Math.max(0, draw.getInt("count")),
-                Math.max(0, draw.contains("attempts") ? draw.getInt("attempts") : draw.getInt("count")),
-                draw.getInt("lastUid"),
-                draw.getBoolean("toMatch"));
+                    NbtUtil.getUUID(draw, "player"),
+                    Math.max(0, draw.getInt("count")),
+                    Math.max(0, draw.contains("attempts") ? draw.getInt("attempts") : draw.getInt("count")),
+                    draw.getInt("lastUid"),
+                    draw.getBoolean("toMatch"));
         }
         skipCount = Math.max(0, tag.getInt("skipCount"));
         extraTurn = tag.getBoolean("extraTurn");
@@ -3177,7 +3187,7 @@ public class CardGame {
             automaticDrawPlayer = NbtUtil.getUUID(tag, "automaticDrawPlayer");
         decisionRepeatsTurn = tag.getBoolean("decisionRepeatsTurn");
         extensionData = tag.compound("extensions")
-            .copy();
+                .copy();
         if (tag.contains("decisionContinuation")) {
             decisionContinuation = DecisionTypes.Continuation.valueOf(tag.getString("decisionContinuation"));
         }
@@ -3185,7 +3195,7 @@ public class CardGame {
         pendingDraw = Math.max(0, tag.getInt("pendingDraw"));
         lastDrawValue = Math.max(0, tag.getInt("lastDrawValue"));
         pendingDrawSource = NbtUtil.hasUUID(tag, "pendingDrawSource") ? NbtUtil.getUUID(tag, "pendingDrawSource")
-            : null;
+                : null;
         awaitingCutIn = tag.getBoolean("awaitingCutIn");
         try {
             currentPlayerPhase = PlayerActionPhase.valueOf(tag.getString("currentPlayerPhase"));
@@ -3242,7 +3252,8 @@ public class CardGame {
         for (int i = 0; i < hidden.size(); i++) {
             try {
                 hiddenCounts.add(UUID.fromString(hidden.string(i)));
-            } catch (IllegalArgumentException ignored) {}
+            } catch (IllegalArgumentException ignored) {
+            }
         }
         isAntiClockwise = tag.getBoolean("isAntiClockwise");
         deck = readCards(tag.list("deck", 10));

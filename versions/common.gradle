@@ -42,14 +42,17 @@ def generateLanguage = tasks.register('generateModernLanguage') {
 sourceSets.main.resources.srcDir(generateLanguage)
 
 tasks.named('processResources', ProcessResources) {
+    from('../../src/main/resources/minopp.png')
     filteringCharset = 'UTF-8'
     from(classicAssets) {
         into 'assets/minopp'
         include 'blockstates/**', 'models/block/**', 'sounds.json', 'sounds/**'
         filesMatching('models/block/*.json') {
-            filter { line -> line.replace('minecraft:blocks/planks_spruce', 'minecraft:block/spruce_planks')
-                .replace('minecraft:blocks/log_big_oak', 'minecraft:block/dark_oak_log')
-                .replace('minopp:blocks/', 'minopp:block/') }
+            filter { line ->
+                line.replace('minecraft:blocks/planks_spruce', 'minecraft:block/spruce_planks')
+                        .replace('minecraft:blocks/log_big_oak', 'minecraft:block/dark_oak_log')
+                        .replace('minopp:blocks/', 'minopp:block/')
+            }
         }
     }
     from(new File(classicAssets, 'textures/blocks')) { into 'assets/minopp/textures/block' }

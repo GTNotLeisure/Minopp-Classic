@@ -1,0 +1,8 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = uri('https://nexus.gtnewhorizons.com/repository/public/') }
+    }
+}
+
+rootProject.name = 'minopp-forge-1.12.2'

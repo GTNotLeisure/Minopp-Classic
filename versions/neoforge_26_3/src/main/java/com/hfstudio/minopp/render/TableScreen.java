@@ -29,7 +29,7 @@ public class TableScreen extends ContainerScreen {
             }
         }
         boolean control = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
-            || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+                || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
         if (slot != null && index >= 0 && index < 54 && (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE)) {
             TableClick.send(menu.containerId, index, slot.getItem(), control);
         }

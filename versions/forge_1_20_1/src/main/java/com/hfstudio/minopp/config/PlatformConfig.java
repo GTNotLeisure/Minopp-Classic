@@ -8,14 +8,15 @@ import net.minecraftforge.fml.loading.FMLPaths;
 
 public class PlatformConfig {
 
-    private PlatformConfig() {}
+    private PlatformConfig() {
+    }
 
     public static <T> ConfigClassHandler<T> handler(String name, Class<T> type) {
         return ConfigClassHandler.createBuilder(type)
-            .id(new ResourceLocation("minopp", name))
-            .serializer(handler -> GsonConfigSerializerBuilder.create(handler)
-                .setPath(FMLPaths.CONFIGDIR.get().resolve("minopp-" + name + ".json")).build())
-            .build();
+                .id(new ResourceLocation("minopp", name))
+                .serializer(handler -> GsonConfigSerializerBuilder.create(handler)
+                        .setPath(FMLPaths.CONFIGDIR.get().resolve("minopp-" + name + ".json")).build())
+                .build();
     }
 
     public static boolean operator(ServerPlayer player) {

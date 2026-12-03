@@ -6,7 +6,8 @@ import java.util.Objects;
 
 public class GameSounds {
 
-    private GameSounds() {}
+    private GameSounds() {
+    }
 
     private static final Map<String, CardSound> CARD_SOUNDS = new HashMap<>();
 

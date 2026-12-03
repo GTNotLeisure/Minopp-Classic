@@ -40,7 +40,7 @@ public record GameData(CompoundTag tag) {
 
     public GameList list(String key, int type) {
         return tag.get(key) instanceof ListTag value && (value.isEmpty() || value.get(0).getId() == type)
-            ? new GameList(value) : new GameList();
+                ? new GameList(value) : new GameList();
     }
 
     public String getString(String key) {

@@ -9,7 +9,8 @@ import net.minecraft.world.entity.Entity;
 
 public class HandActions {
 
-    private HandActions() {}
+    private HandActions() {
+    }
 
     public static void chat(ServerPlayer player, String text) {
         String call = text.toLowerCase(Locale.ROOT).replace(" ", "").replace("!", "").replace("\uFF01", "");

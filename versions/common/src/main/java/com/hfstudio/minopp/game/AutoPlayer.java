@@ -33,16 +33,16 @@ public class AutoPlayer {
     public static PlayContext.PlayChoices defaultChoices(CardGame game, CardPlayer player, Card card, boolean useFlex) {
         BotDifficulty difficulty = BotDifficulty.forPlayer(game, player);
         return choices(
-            game,
-            player,
-            card,
-            useFlex,
-            difficulty,
-            difficulty == BotDifficulty.HIGH ? new BotStrategy(game, player) : null);
+                game,
+                player,
+                card,
+                useFlex,
+                difficulty,
+                difficulty == BotDifficulty.HIGH ? new BotStrategy(game, player) : null);
     }
 
     private static PlayContext.PlayChoices choices(CardGame game, CardPlayer player, Card card, boolean useFlex,
-        BotDifficulty difficulty, BotStrategy strategy) {
+                                                   BotDifficulty difficulty, BotStrategy strategy) {
         PlayContext.PlayChoices choices = new PlayContext.PlayChoices();
         choices.useFlex = useFlex;
         choices.color = game.mostCommonColor(player);
@@ -69,7 +69,7 @@ public class AutoPlayer {
             for (int i = 0; i < Math.min(2, others.size()); i++) choices.targets.add(others.get(i).uuid);
         } else if (strategy != null) strategy.choose(card, choices);
         CardType.Automation automation = game.face(card)
-            .type().automation;
+                .type().automation;
         if (automation != null) automation.choose(game, player, card, choices);
         return choices;
     }
@@ -80,10 +80,10 @@ public class AutoPlayer {
         CardFace top = game.topFace();
         int score = 0;
         if (!face.isWild() && face.symbolKey()
-            .equals(top.symbolKey()) && face.color != game.currentColor) score += 50;
+                .equals(top.symbolKey()) && face.color != game.currentColor) score += 50;
         if (face.isWild() && !type.isDraw()) score += 40;
         if (face.isNumber() && face.number == 7
-            && game.config()
+                && game.config()
                 .getBool(GameRules.SEVEN_ZERO))
             score += 30;
         if (!face.isWild() && face.color == game.currentColor) score += 20;
@@ -108,7 +108,7 @@ public class AutoPlayer {
         }
 
         boolean flexAvailable = game.config()
-            .getBool(GameRules.FLEX_POWER) && realPlayer.powerOn;
+                .getBool(GameRules.FLEX_POWER) && realPlayer.powerOn;
         Card best = null;
         boolean bestFlex = false;
         int bestScore = Integer.MIN_VALUE;
@@ -118,7 +118,7 @@ public class AutoPlayer {
         int[] colorCounts = null;
         for (Card card : new ArrayList<>(realPlayer.hand)) {
             CardType type = game.face(card)
-                .type();
+                    .type();
             if (!canPlayDrawCard && type.isDraw() && game.pendingDraw == 0) continue;
             for (int f = 0; f < (flexAvailable ? 2 : 1); f++) {
                 boolean useFlex = f == 1;

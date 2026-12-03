@@ -41,8 +41,9 @@ public class TableRenderer implements BlockEntityRenderer<MinoTableEntity, Table
         state.card.clear();
         DisplayConfig config = DisplayConfig.FILE.instance();
         state.deckLayers = config.tableEffects ? table.deckLayers() : 0;
-        if (table.topModel() != 0) items.updateForTopItem(state.card, CardModels.stack(CardModels.themedId(table.topModel(), config.cardTheme.ordinal())),
-            ItemDisplayContext.FIXED, table.getLevel(), null, 0);
+        if (table.topModel() != 0)
+            items.updateForTopItem(state.card, CardModels.stack(CardModels.themedId(table.topModel(), config.cardTheme.ordinal())),
+                    ItemDisplayContext.FIXED, table.getLevel(), null, 0);
     }
 
     @Override

@@ -20,14 +20,15 @@ public class CardModels {
 
     static {
         try (InputStream input = Objects.requireNonNull(CardModels.class.getResourceAsStream("/minopp-card-models.properties"));
-            InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+             InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
             IDS.load(reader);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    private CardModels() {}
+    private CardModels() {
+    }
 
     public static ItemStack face(CardFace face) {
         return stack(modelId(face));

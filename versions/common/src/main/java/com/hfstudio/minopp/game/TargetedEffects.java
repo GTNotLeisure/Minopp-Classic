@@ -20,7 +20,8 @@ public class TargetedEffects {
     public static final String DECISION = "minopp:respond_effect";
     private static final Map<String, Effect> EFFECTS = new HashMap<>();
 
-    private TargetedEffects() {}
+    private TargetedEffects() {
+    }
 
     @FunctionalInterface
     public interface Effect {
@@ -37,7 +38,7 @@ public class TargetedEffects {
 
     static {
         DecisionTypes
-            .register(new DecisionTypes.Definition(DECISION, "gui.minopp.decision.respond_effect", new Handler()));
+                .register(new DecisionTypes.Definition(DECISION, "gui.minopp.decision.respond_effect", new Handler()));
         register("draw", (game, source, target, data, report) -> {
             game.drawCards(target, data.getInt("amount"), report);
             if (data.getBoolean("skip") && !source.equals(target)) game.skipNext(1);
@@ -47,12 +48,14 @@ public class TargetedEffects {
             game.drawUntilColor(target, color, report);
             if (!source.equals(target)) game.skipNext(1);
         });
-        register("skip", (game, source, target, data, report) -> { if (!source.equals(target)) game.skipNext(1); });
+        register("skip", (game, source, target, data, report) -> {
+            if (!source.equals(target)) game.skipNext(1);
+        });
         register(
-            "swap",
-            (game, source, target, data, report) -> {
-                if (!source.equals(target)) game.swapHands(source, target, report);
-            });
+                "swap",
+                (game, source, target, data, report) -> {
+                    if (!source.equals(target)) game.swapHands(source, target, report);
+                });
         register("card_swap", (game, source, target, data, report) -> CardDecisions.swap(game, source, target));
         register("reveal", (game, source, target, data, report) -> game.revealOne(source, target, report));
         register("recycle", (game, source, target, data, report) -> {
@@ -70,10 +73,11 @@ public class TargetedEffects {
         });
     }
 
-    public static void init() {}
+    public static void init() {
+    }
 
     public static void draw(CardGame game, CardPlayer source, List<CardPlayer> targets, int amount, boolean skip,
-        ActionReport report) {
+                            ActionReport report) {
         GameData data = new GameData();
         data.putInt("amount", amount);
         data.putBoolean("skip", skip);
@@ -81,7 +85,7 @@ public class TargetedEffects {
     }
 
     public static void apply(CardGame game, CardPlayer source, List<CardPlayer> targets, String effectId,
-        GameData data, ActionReport report) {
+                             GameData data, ActionReport report) {
         Effect effect = EFFECTS.get(effectId);
         if (effect == null) throw new IllegalArgumentException("Unknown targeted effect: " + effectId);
         if (!game.decisions.isEmpty()) throw new IllegalStateException("Another decision is pending");
@@ -104,7 +108,7 @@ public class TargetedEffects {
 
     public static void resume(CardGame game, ActionReport report) {
         GameList pending = game.extensionData("minopp:targeted_effects")
-            .list("pending", 10);
+                .list("pending", 10);
         while (pending.size() > 0 && game.decisions.isEmpty() && !report.shouldDestroyGame) {
             GameData payload = pending.remove(0);
             CardPlayer source = game.deAmputate(NbtUtil.getUUID(payload, "source"));
@@ -112,16 +116,16 @@ public class TargetedEffects {
             if (source == null || target == null || target.eliminated) continue;
             if (source.equals(target) || defense(game, target, 1) == null && defense(game, target, 2) == null) {
                 EFFECTS.get(payload.getString("effect"))
-                    .apply(game, source, target, payload.compound("arguments"), report);
+                        .apply(game, source, target, payload.compound("arguments"), report);
             } else {
                 game.openDecisions(
-                    List.of(
-                        new PendingDecision(
-                            DECISION,
-                            target.uuid,
-                            source.uuid,
-                            System.currentTimeMillis() + 15_000,
-                            payload)));
+                        List.of(
+                                new PendingDecision(
+                                        DECISION,
+                                        target.uuid,
+                                        source.uuid,
+                                        System.currentTimeMillis() + 15_000,
+                                        payload)));
             }
         }
     }
@@ -151,9 +155,9 @@ public class TargetedEffects {
                 if (card == null) continue;
                 for (CardColor color : game.colors()) {
                     String label = game.face(card)
-                        .getFaceName()
-                        .getString() + " / "
-                        + Component.translatable(color.langKey())
+                            .getFaceName()
+                            .getString() + " / "
+                            + Component.translatable(color.langKey())
                             .getString();
                     options.add(new DecisionTypes.Option(kind * 256 + color.ordinal(), label));
                 }
@@ -185,18 +189,18 @@ public class TargetedEffects {
                         game.currentColor = CardColor.values()[response % (response >= 256 ? 256 : 16)];
                         if (target.hand.size() == 1) target.hasShoutedMino = true;
                         report.messageAll(
-                            Component.translatable(
-                                "game.minopp.play.effect_defended",
-                                target.name,
-                                game.face(card)
-                                    .getFaceName()));
+                                Component.translatable(
+                                        "game.minopp.play.effect_defended",
+                                        target.name,
+                                        game.face(card)
+                                                .getFaceName()));
                     }
                 }
                 if (defenseKind(response) == 1) continue;
                 CardPlayer recipient = defenseKind(response) == 2 ? source : target;
                 if (recipient.eliminated) continue;
                 EFFECTS.get(decision.data.getString("effect"))
-                    .apply(game, source, recipient, decision.data.compound("arguments"), report);
+                        .apply(game, source, recipient, decision.data.compound("arguments"), report);
             }
         }
     }

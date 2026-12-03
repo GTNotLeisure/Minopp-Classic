@@ -163,7 +163,8 @@ public abstract class TableMenu extends ChestMenu {
                 selectionRevision = revision;
                 page = 0;
                 Choice choice = game.face(card).type().choiceFor(choices.useFlex);
-                if (choice.targetCount() == 0 && !choice.needsNumber() && game.face(card).type().pickCount(me.hand.size() - 1) == 0) play(game, me);
+                if (choice.targetCount() == 0 && !choice.needsNumber() && game.face(card).type().pickCount(me.hand.size() - 1) == 0)
+                    play(game, me);
             });
         });
         show(46, Mino.HAND.get(), text("gui.minopp.hand.draw"), () -> table.handle(game.playNoCard(me), viewer));
@@ -199,9 +200,9 @@ public abstract class TableMenu extends ChestMenu {
         }
         if (table.config.getBool(GameRules.COINS) && !me.coinUsed) {
             if (!me.coinLocked) show(51, Items.GOLD_NUGGET, text("gui.minopp.coin.tip_flip"),
-                () -> table.handle(game.useCoin(me, true), viewer));
+                    () -> table.handle(game.useCoin(me, true), viewer));
             show(52, Items.GOLD_INGOT, text(me.coinNoMercy ? "gui.minopp.coin.no_mercy" : "gui.minopp.coin.mercy"),
-                () -> table.handle(game.useCoin(me, false), viewer));
+                    () -> table.handle(game.useCoin(me, false), viewer));
         }
     }
 
@@ -219,8 +220,9 @@ public abstract class TableMenu extends ChestMenu {
         if (choices.targets.size() < Math.min(choice.targetCount(), targets.size())) {
             int slot = 0;
             for (CardPlayer other : targets) {
-                if (!choices.targets.contains(other.uuid)) show(slot++, Items.PLAYER_HEAD, Component.literal(other.name),
-                    () -> choices.targets.add(other.uuid));
+                if (!choices.targets.contains(other.uuid))
+                    show(slot++, Items.PLAYER_HEAD, Component.literal(other.name),
+                            () -> choices.targets.add(other.uuid));
             }
         } else if (choice.needsNumber() && choices.number == -1) {
             for (int n = 1; n <= 9; n++) {
@@ -234,7 +236,8 @@ public abstract class TableMenu extends ChestMenu {
                 cards.remove(selected);
                 selectCards(game, cards, choices.picks, count);
             }
-            if (choices.picks.size() == count) show(52, Items.EMERALD, text("gui.minopp.choice.confirm"), () -> play(game, me));
+            if (choices.picks.size() == count)
+                show(52, Items.EMERALD, text("gui.minopp.choice.confirm"), () -> play(game, me));
         }
     }
 
@@ -243,7 +246,7 @@ public abstract class TableMenu extends ChestMenu {
             Card card = cards.get(page * PAGE_SIZE + slot);
             ItemStack stack = CardModels.face(game.face(card));
             Component name = picked.contains(card.uid) ? Component.literal("[x] ").append(card.getDisplayName(game.darkSide))
-                : card.getDisplayName(game.darkSide);
+                    : card.getDisplayName(game.darkSide);
             show(slot, stack, name, () -> {
                 if (!picked.remove(Integer.valueOf(card.uid)) && picked.size() < required) picked.add(card.uid);
             });
@@ -257,14 +260,15 @@ public abstract class TableMenu extends ChestMenu {
                 show(1, PlatformCardModel.dye(DyeColor.RED), text("gui.no"), () -> table.handle(game.answerDecision(me, decision.id, 0, null), viewer));
             }
             case ROULETTE_COLOR -> {
-                for (CardColor color : game.colors()) show(color.ordinal(), icon(color), text(color.langKey()),
-                    () -> table.handle(game.answerDecision(me, decision.id, color.ordinal(), null), viewer));
+                for (CardColor color : game.colors())
+                    show(color.ordinal(), icon(color), text(color.langKey()),
+                            () -> table.handle(game.answerDecision(me, decision.id, color.ordinal(), null), viewer));
             }
             case POINT_TAKEN -> {
                 int slot = 0;
                 for (CardPlayer other : game.activePlayers()) {
                     if (!other.equals(me)) show(slot++, Items.PLAYER_HEAD, Component.literal(other.name),
-                        () -> table.handle(game.answerDecision(me, decision.id, 0, other.uuid), viewer));
+                            () -> table.handle(game.answerDecision(me, decision.id, 0, other.uuid), viewer));
                 }
             }
             case CUSTOM -> {
@@ -272,7 +276,7 @@ public abstract class TableMenu extends ChestMenu {
                     int need = CardDecisions.count(decision) - decision.data.getIntArray("picked").length;
                     selectCards(game, CardDecisions.cards(game, decision), batch, need);
                     if (batch.size() == need) show(52, Items.EMERALD, text("gui.minopp.choice.confirm"), () ->
-                        table.handle(game.answerDecision(me, decision.id, batch.stream().mapToInt(Integer::intValue).toArray(), null), viewer));
+                            table.handle(game.answerDecision(me, decision.id, batch.stream().mapToInt(Integer::intValue).toArray(), null), viewer));
                     return;
                 }
                 boolean recycle = CardDecisions.RECYCLE.equals(decision.typeId);
@@ -281,12 +285,13 @@ public abstract class TableMenu extends ChestMenu {
                     List<CardPlayer> recipients = game.activePlayers();
                     int self = recipients.indexOf(me);
                     CardPlayer recipient = recipients.get(Math.floorMod(self + recipientIndex, recipients.size()));
-                    if (recycle) show(51, Items.PLAYER_HEAD, Component.translatable("gui.minopp.choice.recipient", recipient.name),
-                        () -> recipientIndex++);
+                    if (recycle)
+                        show(51, Items.PLAYER_HEAD, Component.translatable("gui.minopp.choice.recipient", recipient.name),
+                                () -> recipientIndex++);
                     paged(cards, slot -> {
                         Card card = cards.get(page * PAGE_SIZE + slot);
                         show(slot, CardModels.face(game.face(card)), card.getDisplayName(game.darkSide),
-                            () -> table.handle(game.answerDecision(me, decision.id, card.uid, recycle ? recipient.uuid : null), viewer));
+                                () -> table.handle(game.answerDecision(me, decision.id, card.uid, recycle ? recipient.uuid : null), viewer));
                     });
                     return;
                 }
@@ -294,7 +299,7 @@ public abstract class TableMenu extends ChestMenu {
                 paged(options, slot -> {
                     Option option = options.get(page * PAGE_SIZE + slot);
                     show(slot, Items.PAPER, text(option.labelKey()),
-                        () -> table.handle(game.answerDecision(me, decision.id, option.value(), null), viewer));
+                            () -> table.handle(game.answerDecision(me, decision.id, option.value(), null), viewer));
                 });
             }
         }

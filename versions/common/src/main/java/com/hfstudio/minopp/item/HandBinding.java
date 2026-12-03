@@ -21,10 +21,10 @@ import net.minecraft.world.level.Level;
 public record HandBinding(GlobalPos table, long game, UUID bearer, UUID token) {
 
     private static final Codec<HandBinding> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        GlobalPos.CODEC.fieldOf("table").forGetter(HandBinding::table),
-        Codec.LONG.fieldOf("game").forGetter(HandBinding::game),
-        UUIDUtil.CODEC.fieldOf("bearer").forGetter(HandBinding::bearer),
-        UUIDUtil.CODEC.fieldOf("token").forGetter(HandBinding::token)
+            GlobalPos.CODEC.fieldOf("table").forGetter(HandBinding::table),
+            Codec.LONG.fieldOf("game").forGetter(HandBinding::game),
+            UUIDUtil.CODEC.fieldOf("bearer").forGetter(HandBinding::bearer),
+            UUIDUtil.CODEC.fieldOf("token").forGetter(HandBinding::token)
     ).apply(instance, HandBinding::new));
 
     private static HandBinding read(ItemStack stack) {
@@ -70,9 +70,10 @@ public record HandBinding(GlobalPos table, long game, UUID bearer, UUID token) {
 
     public static TableEntity heldTable(ServerPlayer player) {
         HandBinding binding = read(player.getMainHandItem());
-        if (binding == null || !binding.bearer.equals(player.getUUID()) || !binding.available(player.level())) return null;
+        if (binding == null || !binding.bearer.equals(player.getUUID()) || !binding.available(player.level()))
+            return null;
         return player.level().getBlockEntity(binding.table.pos()) instanceof TableEntity entity
-            && binding.matches(entity) && entity.inReach(player) ? entity : null;
+                && binding.matches(entity) && entity.inReach(player) ? entity : null;
     }
 
     public static void use(ItemStack stack, ServerPlayer player) {
@@ -82,7 +83,7 @@ public record HandBinding(GlobalPos table, long game, UUID bearer, UUID token) {
             return;
         }
         if (binding == null || !(player.level().getBlockEntity(binding.table.pos()) instanceof TableEntity entity)
-            || !binding.matches(entity)) {
+                || !binding.matches(entity)) {
             stack.shrink(1);
         } else if (binding.bearer.equals(player.getUUID()) && entity.inReach(player)) {
             entity.open(player);

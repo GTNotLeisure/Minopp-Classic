@@ -17,6 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - target: forge_1_12_2
+            java: |
+              8
+              17
+              21
+              25
+            wrapper: ../../gradlew
           - target: forge_1_20_1
             java: '17'
           - target: neoforge_1_21
@@ -36,7 +43,7 @@ jobs:
         working-directory: versions/${{ matrix.target }}
         env:
           ORG_GRADLE_PROJECT_mod_version: ${{ inputs.version }}
-        run: bash ./gradlew --build-cache assemble
+        run: bash "${{ matrix.wrapper || './gradlew' }}" --build-cache assemble
       - uses: actions/upload-artifact@v4
         with:
           name: mod-${{ matrix.target }}

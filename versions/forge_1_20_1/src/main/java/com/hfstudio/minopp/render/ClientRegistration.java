@@ -21,7 +21,7 @@ public class ClientRegistration {
     public static void screens(FMLClientSetupEvent event) {
         DisplayConfig.FILE.load();
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenFactory.class,
-            () -> new ConfigScreenFactory((client, parent) -> DisplayConfig.screen(parent)));
+                () -> new ConfigScreenFactory((client, parent) -> DisplayConfig.screen(parent)));
         event.enqueueWork(() -> MenuScreens.register(Mino.TABLE_MENU.get(), TableScreen::new));
     }
 

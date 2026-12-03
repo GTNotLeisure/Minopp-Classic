@@ -10,7 +10,8 @@ import com.hfstudio.minopp.util.NbtUtil;
 
 public class HandMask {
 
-    private HandMask() {}
+    private HandMask() {
+    }
 
     public static final String HIDDEN_TYPE = "hidden";
 
@@ -32,13 +33,14 @@ public class HandMask {
      * Creates a client snapshot, excluding server-only challenge evidence even when all hands are revealed.
      */
     public static GameData clientTableTag(GameData tableTag, UUID viewer, boolean showBacks,
-        boolean revealHands) {
+                                          boolean revealHands) {
         GameData copy = tableTag.copy();
         copy.remove("handAccess");
         copy.remove("bots");
         GameData seats = copy.compound("seats");
-        for (String key : seats.keys()) seats.compound(key)
-            .remove("hand");
+        for (String key : seats.keys())
+            seats.compound(key)
+                    .remove("hand");
         if (!copy.contains("game", 10)) return copy;
         GameData game = copy.compound("game");
         game.remove("challengeableHadColor");
@@ -49,17 +51,17 @@ public class HandMask {
         for (int i = 0; i < players.size(); i++) {
             GameData player = players.compound(i);
             if (viewer != null && NbtUtil.hasUUID(player, "uuid")
-                && viewer.equals(NbtUtil.getUUID(player, "uuid"))
-                && !player.getBoolean("eliminated")) {
+                    && viewer.equals(NbtUtil.getUUID(player, "uuid"))
+                    && !player.getBoolean("eliminated")) {
                 participant = true;
                 break;
             }
         }
         long allUntil = revealHands || game.getInt("revealTurns") > 0 ? Long.MAX_VALUE
-            : Math.max(game.getLong("revealUntil"), deadline(game.list("peekUntil", 10), viewer));
+                : Math.max(game.getLong("revealUntil"), deadline(game.list("peekUntil", 10), viewer));
         UUID revealed = game.getInt("revealOneTurns") > 0 && NbtUtil.hasUUID(game, "revealedOne")
-            ? NbtUtil.getUUID(game, "revealedOne")
-            : null;
+                ? NbtUtil.getUUID(game, "revealedOne")
+                : null;
         Map<UUID, Long> shown = new HashMap<>();
         GameList timed = game.list("shownUntil", 10);
         for (int i = 0; i < timed.size(); i++) {
@@ -71,7 +73,7 @@ public class HandMask {
         if (participant) for (int i = 0; i < peeks.size(); i++) {
             GameData peek = peeks.compound(i);
             if (NbtUtil.hasUUID(peek, "viewer") && viewer.equals(NbtUtil.getUUID(peek, "viewer"))
-                && NbtUtil.hasUUID(peek, "target")) {
+                    && NbtUtil.hasUUID(peek, "target")) {
                 shown.merge(NbtUtil.getUUID(peek, "target"), peek.getLong("until"), Math::max);
             }
         }
@@ -80,10 +82,10 @@ public class HandMask {
             GameData decision = decisions.compound(i);
             GameData data = decision.compound("data");
             if (CardDecisions.SWAP.equals(decision.getString("typeId")) && viewer != null
-                && NbtUtil.hasUUID(decision, "player")
-                && viewer.equals(NbtUtil.getUUID(decision, "player"))
-                && data.contains("offered")
-                && NbtUtil.hasUUID(data, "target"))
+                    && NbtUtil.hasUUID(decision, "player")
+                    && viewer.equals(NbtUtil.getUUID(decision, "player"))
+                    && data.contains("offered")
+                    && NbtUtil.hasUUID(data, "target"))
                 shown.merge(NbtUtil.getUUID(data, "target"), decision.getLong("deadline"), Math::max);
         }
         for (int i = 0; i < players.size(); i++) {
@@ -91,7 +93,7 @@ public class HandMask {
             UUID holder = NbtUtil.hasUUID(player, "uuid") ? NbtUtil.getUUID(player, "uuid") : null;
             boolean own = holder != null && holder.equals(viewer);
             long until = own || revealHands ? Long.MAX_VALUE
-                : participant && holder != null && !player.getBoolean("eliminated")
+                    : participant && holder != null && !player.getBoolean("eliminated")
                     ? Math.max(allUntil, shown.getOrDefault(holder, 0L))
                     : 0;
             player.putLong("handVisibleFor", until == Long.MAX_VALUE ? Long.MAX_VALUE : Math.max(0, until - now));

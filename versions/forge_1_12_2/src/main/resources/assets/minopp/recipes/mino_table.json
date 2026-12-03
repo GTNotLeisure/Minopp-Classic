@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "_G_",
+    " L "
+  ],
+  "key": {
+    "_": {
+      "item": "minecraft:stone_slab",
+      "data": 0
+    },
+    "G": {
+      "item": "minecraft:wool",
+      "data": 13
+    },
+    "L": {
+      "type": "forge:ore_dict",
+      "ore": "logWood"
+    }
+  },
+  "result": {
+    "item": "minopp:mino_table"
+  }
+}

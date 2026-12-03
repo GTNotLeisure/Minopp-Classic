@@ -7,7 +7,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class TableCommands {
 
-    private TableCommands() {}
+    private TableCommands() {
+    }
 
     public static int award(ServerPlayer player) {
         BlockPos pos = player.blockPosition().below();
@@ -17,7 +18,8 @@ public class TableCommands {
         BlockState state = player.level().getBlockState(pos);
         if (!(state.getBlock() instanceof TableBlock)) return 0;
         BlockPos origin = state.getValue(TableBlock.PART).origin(pos);
-        if (!player.level().hasChunkAt(origin) || !(player.level().getBlockEntity(origin) instanceof TableEntity table)) return 0;
+        if (!player.level().hasChunkAt(origin) || !(player.level().getBlockEntity(origin) instanceof TableEntity table))
+            return 0;
         table.setAward(player.getMainHandItem());
         return 1;
     }

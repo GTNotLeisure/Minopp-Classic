@@ -1,31 +1,32 @@
-modLoader="javafml"
-loaderVersion="[47,)"
-license="GPL-3.0-only"
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0-only"
 
 [[mods]]
-modId="minopp"
-version="${mod_version}"
-displayName="Mino++: Classic"
-authors="Zbx1425, MalayP, DtHnAme, VengeancePC"
-description="Development port of Mino++: Classic. Includes the shared rules library."
+modId = "minopp"
+version = "${mod_version}"
+displayName = "Mino++: Classic"
+logoFile = "minopp.png"
+authors = "ABKQPO, Zbx1425, MalayP, DtHnAme, VengeancePC"
+description = "Development port of Mino++: Classic. Includes the shared rules library."
 
 [[dependencies.minopp]]
-modId="forge"
-mandatory=true
-versionRange="[${loader_version},)"
-ordering="NONE"
-side="BOTH"
+modId = "forge"
+mandatory = true
+versionRange = "[${loader_version},)"
+ordering = "NONE"
+side = "BOTH"
 
 [[dependencies.minopp]]
-modId="minecraft"
-mandatory=true
-versionRange="[${minecraft_version}]"
-ordering="NONE"
-side="BOTH"
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
 
 [[dependencies.minopp]]
-modId="yet_another_config_lib_v3"
-mandatory=true
-versionRange="[${yacl_version},)"
-ordering="NONE"
-side="BOTH"
+modId = "yet_another_config_lib_v3"
+mandatory = true
+versionRange = "[${yacl_version},)"
+ordering = "NONE"
+side = "BOTH"
