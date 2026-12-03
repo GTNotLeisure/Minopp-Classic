@@ -40,7 +40,7 @@ jobs:
     needs: release-tags
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: mod-*
           merge-multiple: true
@@ -62,7 +62,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout complete release history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false

@@ -10,12 +10,13 @@ on:
 
 jobs:
   classic:
+    name: assemble (forge_1_7_10)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: zulu
           java-version: |
@@ -23,8 +24,17 @@ jobs:
             17
             21
             25
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew --build-cache :core:assemble assemble
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-forge_1_7_10
+          path: |
+            build/libs/*.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-predowngrade.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
 
   modern:
     uses: ./.github/workflows/build-ports.yml

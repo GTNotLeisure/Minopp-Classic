@@ -19,7 +19,7 @@ public class PlatformEffects {
     }
 
     public static SoundEvent sound(String name) {
-        return SoundEvent.createVariableRangeEvent(new ResourceLocation(name));
+        return SoundEvent.createVariableRangeEvent(ResourceLocation.parse(name));
     }
 
     public static void damage(ServerLevel level, LivingEntity target, LivingEntity source, int amount) {

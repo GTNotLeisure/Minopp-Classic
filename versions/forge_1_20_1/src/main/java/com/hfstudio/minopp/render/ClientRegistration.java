@@ -8,10 +8,10 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
 import net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.ModLoadingContext;
 
 @EventBusSubscriber(modid = "minopp", bus = Bus.MOD, value = Dist.CLIENT)
 public class ClientRegistration {
@@ -20,7 +20,7 @@ public class ClientRegistration {
     @SubscribeEvent
     public static void screens(FMLClientSetupEvent event) {
         DisplayConfig.FILE.load();
-        ModLoadingContext.get().registerExtensionPoint(ConfigScreenFactory.class,
+        ModList.get().getModContainerById("minopp").orElseThrow().registerExtensionPoint(ConfigScreenFactory.class,
                 () -> new ConfigScreenFactory((client, parent) -> DisplayConfig.screen(parent)));
         event.enqueueWork(() -> MenuScreens.register(Mino.TABLE_MENU.get(), TableScreen::new));
     }

@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class SettingsNetwork {
 
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("minopp", "settings"),
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ResourceLocation.fromNamespaceAndPath("minopp", "settings"),
             () -> "1", "1"::equals, "1"::equals);
 
     private SettingsNetwork() {
