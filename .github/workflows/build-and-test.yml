@@ -12,6 +12,8 @@ jobs:
   classic:
     name: assemble (forge_1_7_10)
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,15 +28,20 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew --build-cache :core:assemble assemble
+      - name: Read Classic mod version
+        id: version
+        run: |
+          version=$(./gradlew --quiet :properties --property version | sed -n 's/^version: //p')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: mod-forge_1_7_10
-          path: |
-            build/libs/*.jar
-            !build/libs/*-dev.jar
-            !build/libs/*-predowngrade.jar
-            !build/libs/*-sources.jar
+          path: build/libs/*.jar
           if-no-files-found: error
 
   modern:
+    needs: classic
     uses: ./.github/workflows/build-ports.yml
+    with:
+      version: ${{ needs.classic.outputs.version }}

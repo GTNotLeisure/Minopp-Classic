@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.hfstudio.minopp'
-version = providers.gradleProperty('mod_version').getOrElse('0.0.0-dev')
+apply from: '../version.gradle'
 
 minecraft {
     mcVersion = '1.12.2'
@@ -27,8 +27,14 @@ tasks.named('compileJava', JavaCompile) {
 sourceSets.main.java.srcDirs '../../core/src/main/java', '../../shared/src/main/java'
 apply from: 'classic-mappings.gradle'
 
-tasks.named('jar') { from('../../LICENSE.txt') }
+java.withSourcesJar()
+tasks.named('sourcesJar') { from('../../LICENSE.txt') }
+tasks.named('jar') {
+    archiveClassifier = 'predowngrade'
+    from('../../LICENSE.txt')
+}
 tasks.named('shadeDowngradedApi') {
+    archiveClassifier = 'dev'
     downgradeTo = JavaVersion.VERSION_1_8
 }
 tasks.named('reobfJar') {
@@ -42,8 +48,8 @@ for (def run in ['runClient', 'runServer']) {
         classpath = classpath.minus(files(devJar)).plus(files(java8Jar))
     }
 }
-for (def intermediate in ['jar', 'downgradeJar', 'shadeDowngradedApi']) {
-    tasks.named(intermediate) { destinationDirectory.set(layout.buildDirectory.dir('intermediates/jars')) }
+tasks.named('downgradeJar') {
+    destinationDirectory.set(layout.buildDirectory.dir('intermediates/jars'))
 }
 tasks.named('processResources') {
     from('../../src/main/resources/minopp.png')

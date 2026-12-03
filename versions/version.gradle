@@ -1,0 +1,24 @@
+def versionOverride = providers.gradleProperty('mod_version').orElse(providers.environmentVariable('VERSION'))
+if (versionOverride.present) {
+    version = versionOverride.get()
+    return
+}
+
+def git = { String... arguments ->
+    providers.exec {
+        workingDir rootProject.file('../..')
+        commandLine(['git'] + arguments.toList())
+    }.standardOutput.asText.get().trim()
+}
+
+def description = git('describe', '--tags', '--first-parent', '--long', '--abbrev=10', '--dirty')
+def match = description =~ /^(.+)-(\d+)-g([0-9a-f]+)(-dirty)?$/
+if (!match.matches()) throw new GradleException("Unexpected git description: $description")
+def (_, tag, distance, commit, dirty) = match[0]
+version = tag
+if (distance != '0' || dirty) {
+    def branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+    if (branch == 'HEAD') branch = providers.environmentVariable('GIT_BRANCH').getOrElse('git')
+    branch = branch.replaceFirst('^origin/', '').replaceAll('[^a-zA-Z0-9-]+', '-')
+    version = tag + '-' + branch + (distance == '0' ? '' : '.' + distance) + '+' + commit + (dirty ?: '')
+}

@@ -5,7 +5,7 @@ on:
     inputs:
       version:
         type: string
-        default: 0.0.0-dev
+        required: true
 
 permissions:
   contents: read

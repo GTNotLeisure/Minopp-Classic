@@ -1,7 +1,7 @@
 import groovy.json.JsonOutput
 
 group = 'com.hfstudio.minopp'
-version = providers.gradleProperty('mod_version').getOrElse('0.0.0-dev')
+apply from: '../version.gradle'
 
 base {
     archivesName = "minopp-${loader}-${minecraft_version}"
@@ -58,6 +58,13 @@ tasks.named('processResources', ProcessResources) {
     from(new File(classicAssets, 'textures/blocks')) { into 'assets/minopp/textures/block' }
     from(new File(classicAssets, 'textures/items')) { into 'assets/minopp/textures/item' }
 }
+
+java.withSourcesJar()
+def devJar = tasks.register('devJar', Jar) {
+    archiveClassifier = 'dev'
+    from(sourceSets.main.output)
+}
+tasks.named('assemble') { dependsOn(devJar) }
 
 tasks.withType(Jar).configureEach {
     from('../../LICENSE.txt')

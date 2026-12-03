@@ -51,6 +51,23 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: gh release upload "$TAG" jars/*.jar --repo "$GITHUB_REPOSITORY" --clobber
 
+      - name: Verify published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for prefix in minopp minopp-forge-1.12.2 minopp-forge-1.20.1 minopp-neoforge-1.21 minopp-neoforge-1.21.1 minopp-neoforge-26.3; do
+            classifiers=('' -dev -sources)
+            case "$prefix" in
+              minopp|minopp-forge-1.12.2) classifiers+=(-predowngrade) ;;
+            esac
+            for classifier in "${classifiers[@]}"; do
+              jar="$prefix-$TAG$classifier.jar"
+              grep -Fxq -- "$jar" <<< "$assets" || { echo "::error::Missing release asset: $jar"; exit 1; }
+            done
+          done
+
   release-notes:
     needs: upload-ports
     if: >-
