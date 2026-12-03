@@ -43,6 +43,7 @@ public class HandMask {
         if (!copy.hasKey("game", 10)) return copy;
         NBTTagCompound game = copy.getCompoundTag("game");
         game.removeTag("challengeableHadColor");
+        game.removeTag("suspendedDraw");
         long now = System.currentTimeMillis();
         boolean darkSide = game.getBoolean("darkSide");
         NBTTagList players = game.getTagList("players", 10);
@@ -79,6 +80,11 @@ public class HandMask {
         NBTTagList decisions = game.getTagList("decisions", 10);
         for (int i = 0; i < decisions.tagCount(); i++) {
             NBTTagCompound decision = decisions.getCompoundTagAt(i);
+            if (viewer == null || !viewer.equals(NbtUtil.getUUID(decision, "player"))) {
+                decision.removeTag("data");
+                if (decision.getInteger("answer") >= 0) decision.setInteger("answer", 0);
+                continue;
+            }
             NBTTagCompound data = decision.getCompoundTag("data");
             if (CardDecisions.SWAP.equals(decision.getString("typeId")) && viewer != null
                 && NbtUtil.hasUUID(decision, "player")
@@ -87,6 +93,10 @@ public class HandMask {
                 && NbtUtil.hasUUID(data, "target"))
                 shown.merge(NbtUtil.getUUID(data, "target"), decision.getLong("deadline"), Math::max);
         }
+        int placeholder = -2;
+        int current = game.getInteger("currentPlayer");
+        if (viewer == null || current < 0 || current >= players.tagCount()
+            || !viewer.equals(NbtUtil.getUUID(players.getCompoundTagAt(current), "uuid"))) game.setInteger("drawnCard", -1);
         for (int i = 0; i < players.tagCount(); i++) {
             NBTTagCompound player = players.getCompoundTagAt(i);
             UUID holder = NbtUtil.hasUUID(player, "uuid") ? NbtUtil.getUUID(player, "uuid") : null;
@@ -98,12 +108,17 @@ public class HandMask {
             player.setLong("handVisibleFor", until == Long.MAX_VALUE ? Long.MAX_VALUE : Math.max(0, until - now));
             if (own) continue;
             NBTTagList hand = player.getTagList("hand", 10);
-            for (int j = 0; j < hand.tagCount(); j++)
-                maskCard(hand.getCompoundTagAt(j), darkSide, showBacks, until <= now);
+            for (int j = 0; j < hand.tagCount(); j++) {
+                NBTTagCompound card = hand.getCompoundTagAt(j);
+                maskCard(card, darkSide, showBacks, until <= now);
+                if (until <= now) card.setInteger("u", placeholder--);
+            }
         }
         NBTTagList deck = game.getTagList("deck", 10);
-        for (int i = 0; i < deck.tagCount(); i++)
+        for (int i = 0; i < deck.tagCount(); i++) {
             maskCard(deck.getCompoundTagAt(i), darkSide, showBacks && i == deck.tagCount() - 1, true);
+            deck.getCompoundTagAt(i).setInteger("u", placeholder--);
+        }
         game.removeTag("peekUntil");
         game.removeTag("shownUntil");
         game.removeTag("targetedPeeks");

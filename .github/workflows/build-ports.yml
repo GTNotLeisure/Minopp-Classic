@@ -21,20 +21,22 @@ jobs:
             java: '17'
           - target: neoforge_1_21
             java: '21'
+          - target: neoforge_1_21_1
+            java: '21'
           - target: neoforge_26_3
             java: '25'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Assemble mod
         working-directory: versions/${{ matrix.target }}
         env:
           ORG_GRADLE_PROJECT_mod_version: ${{ inputs.version }}
-        run: ./gradlew --build-cache assemble
+        run: bash ./gradlew --build-cache assemble
       - uses: actions/upload-artifact@v4
         with:
           name: mod-${{ matrix.target }}

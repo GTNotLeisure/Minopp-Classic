@@ -44,6 +44,7 @@ import com.hfstudio.minopp.game.CardGame;
 import com.hfstudio.minopp.game.CardPlayer;
 import com.hfstudio.minopp.game.GameRules;
 import com.hfstudio.minopp.game.HandMask;
+import com.hfstudio.minopp.game.TableAttendance;
 import com.hfstudio.minopp.game.TableConfig;
 import com.hfstudio.minopp.game.Teams;
 import com.hfstudio.minopp.item.HandCardAccess;
@@ -68,6 +69,8 @@ public class BlockEntityMinoTable extends TileEntity {
     public CardGame game = null;
     private final HandCardAccess handCardAccess = new HandCardAccess();
     private final TableBotLifecycle botLifecycle = new TableBotLifecycle(this);
+    private final TableAttendance attendance = new TableAttendance();
+    private long idleDeadline;
 
     public TableBotLifecycle botLifecycle() {
         return botLifecycle;
@@ -263,6 +266,7 @@ public class BlockEntityMinoTable extends TileEntity {
         compoundTag.setLong("stateRevision", stateRevision);
         if (award != null) compoundTag.setTag("award", award.writeToNBT(new NBTTagCompound()));
         compoundTag.setBoolean("demo", demo);
+        if (idleDeadline != 0) compoundTag.setLong("idleDeadline", idleDeadline);
         compoundTag.setTag("config", config.toTag());
         compoundTag.setBoolean("gameEnd", gameEnd);
         if (lastPlayedByUuid != null) NbtUtil.putUUID(compoundTag, "lastPlayedBy", lastPlayedByUuid);
@@ -299,6 +303,7 @@ public class BlockEntityMinoTable extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound compoundTag) {
         super.readFromNBT(compoundTag);
+        idleDeadline = compoundTag.getLong("idleDeadline");
         if (worldObj == null || !worldObj.isRemote) botLifecycle.fromTag(compoundTag.getTagList("bots", 10));
         scores.clear();
         scoreNames.clear();
@@ -685,6 +690,7 @@ public class BlockEntityMinoTable extends TileEntity {
     }
 
     public void destroyGame(CardPlayer initiator) {
+        attendance.endRound();
         if (game != null) sendSeatActionTakenToAll();
         gameEnd = true;
         game = null;
@@ -854,6 +860,7 @@ public class BlockEntityMinoTable extends TileEntity {
     @Override
     public void updateEntity() {
         if (worldObj.isRemote) return;
+        if (worldObj.getTotalWorldTime() % 20 == 0) checkAttendance();
         botLifecycle.tick();
         if (game == null) return;
         if (game.refreshDebugCatalog()) sync();
@@ -892,16 +899,44 @@ public class BlockEntityMinoTable extends TileEntity {
         super.invalidate();
     }
 
-    private static final long ABSENT_GRACE_MS = 15_000, STAND_IN_DELAY_MS = 2_000;
     private final AutoPlayer standIn = new AutoPlayer();
-    private final Set<UUID> standingIn = new HashSet<>();
-    private UUID absentId;
-    private long absentSince;
+
+    private void checkAttendance() {
+        boolean occupied = false;
+        boolean attended = false;
+        for (CardPlayer seat : seats) {
+            if (seat == null) continue;
+            occupied = true;
+            if (seat.bot) continue;
+            EntityPlayer player = WorldUtil.getPlayerByUUID(worldObj, seat.uuid);
+            if (player != null && player.isEntityAlive() && HandCardAccess.inReach(player, getBlockPos())) {
+                attended = true;
+                if (game != null && handCardAccess.hasItem(this, player)) attendance.present(seat.uuid);
+            }
+        }
+        long now = worldObj.getTotalWorldTime();
+        long deadline = TableAttendance.idleDeadline(idleDeadline, now, occupied && !attended && !demo);
+        if (deadline != idleDeadline) {
+            idleDeadline = deadline;
+            markDirty();
+        }
+        if (deadline == 0 || now < deadline) return;
+        idleDeadline = 0;
+        if (game != null) destroyGame(null);
+        for (int i = 0; i < seats.length; i++) {
+            if (seats[i] != null && seats[i].bot) botLifecycle.remove(seats[i].uuid);
+            seats[i] = null;
+        }
+        choosingUuid = null;
+        choosingHover = -1;
+        setState(ActionMessage.NO_GAME);
+        sync();
+    }
 
     private boolean present(UUID uuid) {
-        Entity entity = WorldUtil.getEntityByUUID(worldObj, uuid);
-        if (entity instanceof EntityAutoPlayer) return entity.isEntityAlive();
-        return entity instanceof EntityPlayer player && player.isEntityAlive()
+        if (botLifecycle.isPresent(uuid)) return true;
+        EntityPlayer player = WorldUtil.getPlayerByUUID(worldObj, uuid);
+        return player != null && player.isEntityAlive()
             && HandCardAccess.inReach(player, getBlockPos())
             && handCardAccess.hasItem(this, player);
     }
@@ -910,19 +945,13 @@ public class BlockEntityMinoTable extends TileEntity {
     private void tickAbsent(MinecraftServer server) {
         if (game.awaitingCutIn || game.isTurnTransitioning()) return;
         CardPlayer current = game.currentPlayer();
-        if (current == null || present(current.uuid)) {
-            if (current != null) standingIn.remove(current.uuid);
-            absentId = null;
+        if (current == null) return;
+        if (present(current.uuid)) {
+            attendance.present(current.uuid);
             return;
         }
-        long now = System.currentTimeMillis();
-        if (!current.uuid.equals(absentId)) {
-            absentId = current.uuid;
-            absentSince = now;
-            return;
-        }
-        if (now - absentSince < (standingIn.contains(current.uuid) ? STAND_IN_DELAY_MS : ABSENT_GRACE_MS)) return;
-        if (standingIn.add(current.uuid)) {
+        if (!attendance.ready(current.uuid, worldObj.getTotalWorldTime())) return;
+        if (attendance.startCovering(current.uuid)) {
             sendMessageToAll(
                 new ActionMessage(
                     ActionMessage.Type.MESSAGE_ALL,
@@ -930,7 +959,6 @@ public class BlockEntityMinoTable extends TileEntity {
         }
         standIn.aiForgetChance = 0;
         CardPlayer real = game.deAmputate(current);
-        absentId = null;
         handleActionResult(standIn.playAtGame(game, real, server), real, null);
     }
 

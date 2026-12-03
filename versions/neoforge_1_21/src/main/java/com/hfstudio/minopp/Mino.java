@@ -2,6 +2,7 @@ package com.hfstudio.minopp;
 
 import com.hfstudio.minopp.block.MinoTableBlock;
 import com.hfstudio.minopp.block.MinoTableEntity;
+import com.hfstudio.minopp.block.TableBlock;
 import com.hfstudio.minopp.block.TableCommands;
 import com.hfstudio.minopp.config.GameplayConfig;
 import com.hfstudio.minopp.entity.TableBot;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -68,6 +70,10 @@ public class Mino {
         HandActions.chat(event.getPlayer(), event.getRawText());
     }
 
+    private static void breakTable(BreakEvent event) {
+        if (!TableBlock.mayBreak(event.getPlayer(), event.getPos(), event.getState())) event.setCanceled(true);
+    }
+
     private static void attack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && HandActions.attack(player, event.getTarget())) event.setCanceled(true);
     }
@@ -97,6 +103,7 @@ public class Mino {
         NeoForge.EVENT_BUS.addListener(Mino::commands);
         NeoForge.EVENT_BUS.addListener(Mino::chat);
         NeoForge.EVENT_BUS.addListener(Mino::attack);
+        NeoForge.EVENT_BUS.addListener(Mino::breakTable);
         bus.addListener(Mino::addCreativeItems);
     }
 

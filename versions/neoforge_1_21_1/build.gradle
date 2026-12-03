@@ -1,0 +1,8 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+sourceSets.main.java.srcDir('../neoforge_1_21/src/main/java')
+sourceSets.main.resources.srcDir('../neoforge_1_21/src/main/resources')
+ext.metadataDirectory = file('../neoforge_1_21/src/main/templates')
+apply from: '../neoforge.gradle'

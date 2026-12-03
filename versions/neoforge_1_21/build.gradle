@@ -2,39 +2,5 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.149'
 }
 
-apply from: '../common.gradle'
-
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-sourceSets.main.java.srcDir('../neoforge/src/main/java')
-
-neoForge {
-    version = neoforge_version
-    parchment {
-        minecraftVersion = '1.21'
-        mappingsVersion = '2024.11.10'
-    }
-    runs {
-        client { client() }
-        server {
-            server()
-            programArgument '--nogui'
-        }
-    }
-    mods { minopp { sourceSet(sourceSets.main) } }
-}
-
-dependencies {
-    implementation "dev.isxander:yet-another-config-lib:${yacl_version}"
-}
-
-def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    def metadata = [mod_version: project.version, minecraft_version: minecraft_version,
-                    loader_version: neoforge_version, yacl_version: yacl_version.split('\\+')[0]]
-    inputs.properties(metadata)
-    expand(metadata)
-    from('src/main/templates')
-    into(layout.buildDirectory.dir('generated/sources/modMetadata'))
-}
-
-sourceSets.main.resources.srcDir(generateModMetadata)
-neoForge.ideSyncTask(generateModMetadata)
+ext.metadataDirectory = file('src/main/templates')
+apply from: '../neoforge.gradle'

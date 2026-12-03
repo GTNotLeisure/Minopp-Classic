@@ -2,6 +2,7 @@ package com.hfstudio.minopp;
 
 import com.hfstudio.minopp.block.MinoTableBlock;
 import com.hfstudio.minopp.block.MinoTableEntity;
+import com.hfstudio.minopp.block.TableBlock;
 import com.hfstudio.minopp.block.TableCommands;
 import com.hfstudio.minopp.config.GameplayConfig;
 import com.hfstudio.minopp.entity.TableBot;
@@ -30,6 +31,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.level.BlockEvent.BreakEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -69,6 +71,10 @@ public class Mino {
         HandActions.chat(event.getPlayer(), event.getRawText());
     }
 
+    private static void breakTable(BreakEvent event) {
+        if (!TableBlock.mayBreak(event.getPlayer(), event.getPos(), event.getState())) event.setCanceled(true);
+    }
+
     private static void attack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && HandActions.attack(player, event.getTarget())) event.setCanceled(true);
     }
@@ -99,6 +105,7 @@ public class Mino {
         MinecraftForge.EVENT_BUS.addListener(Mino::commands);
         MinecraftForge.EVENT_BUS.addListener(Mino::chat);
         MinecraftForge.EVENT_BUS.addListener(Mino::attack);
+        MinecraftForge.EVENT_BUS.addListener(Mino::breakTable);
         bus.addListener(Mino::addCreativeItems);
     }
 

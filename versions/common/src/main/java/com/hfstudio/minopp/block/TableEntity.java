@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import com.hfstudio.minopp.config.GameplayConfig;
@@ -17,6 +18,7 @@ import com.hfstudio.minopp.game.AutoPlayer;
 import com.hfstudio.minopp.game.CardGame;
 import com.hfstudio.minopp.game.CardPlayer;
 import com.hfstudio.minopp.game.GameRules;
+import com.hfstudio.minopp.game.TableAttendance;
 import com.hfstudio.minopp.game.TableConfig;
 import com.hfstudio.minopp.game.Teams;
 import com.hfstudio.minopp.gui.CardModels;
@@ -49,6 +51,9 @@ public class TableEntity extends BlockEntity {
     private final Map<UUID, Integer> scores = new HashMap<>();
     private static final Codec<Map<UUID, Integer>> SCORES = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT);
     private UUID host;
+    private UUID owner;
+    private long idleDeadline;
+    private final TableAttendance attendance = new TableAttendance();
     private final AutoPlayer botStrategy = new AutoPlayer();
     private long nextBotAction;
     private static final String[] BOT_NAMES = {"Pudding", "Luna", "Dusty", "Pepper", "Mochi", "Biscuit", "Nova", "Ziggy",
@@ -111,17 +116,21 @@ public class TableEntity extends BlockEntity {
         if (game == null) {
             if (player.isSecondaryUseActive()) {
                 if (lobby.leave(player.getUUID())) {
-                    if (player.getUUID().equals(host)) host = lobby.occupied().stream().filter(seat -> !seat.bot()).findFirst().map(TableLobby.Seat::player).orElse(null);
+                    restoreHost();
                     changed();
                 }
                 return;
             }
             int seat = lobby.join(player.getUUID(), player.getName().getString(), player.position(), getBlockPos(), config.getInt(GameRules.MAX_PLAYERS));
             if (seat < 0) {
+                if (isHost(player)) {
+                    open(serverPlayer);
+                    return;
+                }
                 player.sendSystemMessage(Component.translatable("game.minopp.debug.no_seat"));
                 return;
             }
-            if (host == null) host = player.getUUID();
+            restoreHost();
             changed();
         }
         HandBinding.recover(this, serverPlayer);
@@ -162,8 +171,7 @@ public class TableEntity extends BlockEntity {
     }
 
     public boolean mayManageBots(Player player) {
-        return player instanceof ServerPlayer server && (isHost(server) || PlatformConfig.operator(server)
-            || GameplayConfig.FILE.instance().everyoneCanManageBots);
+        return isHost(player) || GameplayConfig.FILE.instance().everyoneCanManageBots;
     }
 
     public void addBot(Player player) {
@@ -180,9 +188,8 @@ public class TableEntity extends BlockEntity {
     }
 
     public void removeBot(Player player, TableLobby.Seat seat) {
-        if (game != null || !mayManageBots(player) || !lobby.isBot(seat.player()) || !(level instanceof ServerLevel serverLevel)) return;
-        lobby.leave(seat.player());
-        if (serverLevel.getEntity(seat.player()) instanceof TableBot bot) bot.discard();
+        if (game != null || !mayManageBots(player) || !lobby.isBot(seat.player())) return;
+        releaseSeat(seat);
         changed();
     }
 
@@ -214,7 +221,9 @@ public class TableEntity extends BlockEntity {
         handTokens.clear();
         game = new CardGame(players);
         game.tableEntity = this;
-        handle(game.initiate(game.deAmputate(player.getUUID()), config.getInt(GameRules.INITIAL_HAND)), player);
+        CardPlayer initiator = game.deAmputate(player.getUUID());
+        if (initiator == null) initiator = new CardPlayer(player.getUUID(), player.getName().getString());
+        handle(game.initiate(initiator, config.getInt(GameRules.INITIAL_HAND)), player);
         if (game != null && level instanceof ServerLevel serverLevel) {
             for (CardPlayer seat : players) {
                 ServerPlayer recipient = serverLevel.getServer().getPlayerList().getPlayer(seat.uuid);
@@ -224,7 +233,36 @@ public class TableEntity extends BlockEntity {
     }
 
     public boolean isHost(Player player) {
-        return player.getUUID().equals(host);
+        return player instanceof ServerPlayer server && (PlatformConfig.operator(server)
+            || player.getUUID().equals(onlineHost()));
+    }
+
+    public void setOwner(Player player) {
+        owner = player.getUUID();
+        restoreHost();
+        setChanged();
+    }
+
+    public boolean mayBreak(Player player) {
+        return isHost(player) || owner == null && onlineHost() == null;
+    }
+
+    private UUID onlineHost() {
+        if (!(level instanceof ServerLevel server)) return host;
+        var online = server.getServer().getPlayerList();
+        if (owner != null && online.getPlayer(owner) != null) return owner;
+        for (TableLobby.Seat seat : lobby.occupied()) {
+            if (!seat.bot() && online.getPlayer(seat.player()) != null) return seat.player();
+        }
+        return null;
+    }
+
+    private void restoreHost() {
+        UUID next = onlineHost();
+        if (!Objects.equals(next, host)) {
+            host = next;
+            revision++;
+        }
     }
 
     public TableLobby lobby() {
@@ -237,7 +275,22 @@ public class TableEntity extends BlockEntity {
 
     public void configure(GameData settings) {
         config.fromTag(settings);
+        trimSeats();
+        restoreHost();
         changed();
+    }
+
+    private void trimSeats() {
+        int capacity = config.getInt(GameRules.MAX_PLAYERS);
+        for (TableLobby.Seat seat : lobby.occupied()) {
+            if (seat.index() < capacity) continue;
+            releaseSeat(seat);
+        }
+    }
+
+    private void releaseSeat(TableLobby.Seat seat) {
+        lobby.leave(seat.player());
+        if (seat.bot() && level instanceof ServerLevel server && server.getEntity(seat.player()) instanceof TableBot bot) bot.discard();
     }
 
     public long revision() {
@@ -254,8 +307,15 @@ public class TableEntity extends BlockEntity {
         if (report.state != null) broadcast(serverLevel, report.state.message());
         if (report.winners != null) score(serverLevel, report.winners);
         effects.accept(serverLevel, worldPosition, report.effects, award);
-        if (report.shouldDestroyGame) game = null;
-        changed();
+        if (report.shouldDestroyGame) endRound();
+        if (!report.isFail || report.shouldDestroyGame || report.state != null || !report.effects.isEmpty()) changed();
+    }
+
+    private void endRound() {
+        game = null;
+        handTokens.clear();
+        attendance.endRound();
+        nextBotAction = 0;
     }
 
     private void broadcast(ServerLevel level, Component text) {
@@ -267,14 +327,53 @@ public class TableEntity extends BlockEntity {
 
     public void tick(ServerLevel level) {
         effects.tick(level, worldPosition);
+        long now = level.getGameTime();
+        if (now % 20 == 0) checkAttendance(level, now);
         if (game == null) return;
         handle(game.tickDecisions(System.currentTimeMillis(), uuid -> level.getServer().getPlayerList().getPlayer(uuid) != null), null);
         if (game != null) handle(game.tickTurnTimers(), null);
-        if (game != null && !game.isTurnTransitioning() && !game.awaitingCutIn && game.decisions.isEmpty()
-            && game.currentPlayer().bot && level.getGameTime() >= nextBotAction) {
-            nextBotAction = level.getGameTime() + 10 + level.getRandom().nextInt(30);
-            handle(botStrategy.playAtGame(game, game.currentPlayer(), level.getServer()), null);
+        if (game == null || game.isTurnTransitioning() || game.awaitingCutIn || !game.decisions.isEmpty()) return;
+        CardPlayer current = game.currentPlayer();
+        if (current.bot) {
+            if (now < nextBotAction) return;
+            nextBotAction = now + 10 + level.getRandom().nextInt(30);
+        } else {
+            if (now % 20 != 0) return;
+            if (present(level, current.uuid)) {
+                attendance.present(current.uuid);
+                return;
+            }
+            if (!attendance.ready(current.uuid, now)) return;
+            if (attendance.startCovering(current.uuid)) broadcast(level, Component.translatable("game.minopp.play.stand_in", current.name));
         }
+        handle(botStrategy.playAtGame(game, current, level.getServer()), null);
+    }
+
+    private boolean present(ServerLevel level, UUID id) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+        return player != null && player.isAlive() && inReach(player);
+    }
+
+    private void checkAttendance(ServerLevel level, long now) {
+        restoreHost();
+        List<TableLobby.Seat> seats = lobby.occupied();
+        boolean attended = false;
+        for (TableLobby.Seat seat : seats) {
+            if (seat.bot() || !present(level, seat.player())) continue;
+            attended = true;
+            attendance.present(seat.player());
+        }
+        long deadline = TableAttendance.idleDeadline(idleDeadline, now, !seats.isEmpty() && !attended);
+        if (deadline != idleDeadline) {
+            idleDeadline = deadline;
+            setChanged();
+        }
+        if (deadline == 0 || now < deadline) return;
+        idleDeadline = 0;
+        endRound();
+        seats.forEach(this::releaseSeat);
+        restoreHost();
+        changed();
     }
 
     protected CompoundTag saveMatch() {
@@ -283,7 +382,8 @@ public class TableEntity extends BlockEntity {
         SCORES.encodeStart(NbtOps.INSTANCE, scores).result().ifPresent(value -> data.tag().put("scores", value));
         data.put("config", config.toTag());
         if (game != null) data.put("game", game.toTag());
-        if (host != null) data.putString("host", host.toString());
+        if (owner != null) data.putString("owner", owner.toString());
+        if (idleDeadline != 0) data.putLong("idleDeadline", idleDeadline);
         return data.tag();
     }
 
@@ -297,7 +397,11 @@ public class TableEntity extends BlockEntity {
         game = data.contains("game") ? new CardGame(data.compound("game")) : null;
         if (game != null) game.tableEntity = this;
         updateView();
-        host = data.contains("host") ? UUID.fromString(data.getString("host")) : lobby.occupied().stream().findFirst().map(TableLobby.Seat::player).orElse(null);
+        if (game == null) trimSeats();
+        String ownerKey = data.contains("owner") ? "owner" : "host";
+        owner = data.contains(ownerKey) ? UUID.fromString(data.getString(ownerKey)) : null;
+        idleDeadline = data.getLong("idleDeadline");
+        restoreHost();
     }
 
     private void changed() {

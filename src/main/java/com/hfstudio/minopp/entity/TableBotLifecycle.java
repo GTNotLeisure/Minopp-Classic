@@ -1,13 +1,11 @@
 package com.hfstudio.minopp.entity;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.MathHelper;
@@ -30,6 +28,7 @@ public class TableBotLifecycle {
         private NBTTagCompound config = new NBTTagCompound();
         private int chunkX;
         private int chunkZ;
+        private int sampledAge = -1;
         private long retryAt;
     }
 
@@ -41,6 +40,11 @@ public class TableBotLifecycle {
         World world = table.getWorldObj();
         if (disposed || bot.cardPlayer == null || world == null || world.isRemote) return;
         BotState state = bots.computeIfAbsent(bot.getUniqueID(), id -> new BotState());
+        if (state.entity != null && state.entity != bot && state.entity.isEntityAlive()
+            && world.getEntityByID(state.entity.getEntityId()) == state.entity) {
+            world.removeEntity(bot);
+            return;
+        }
         state.entity = bot;
         capture(state);
     }
@@ -69,7 +73,7 @@ public class TableBotLifecycle {
         World world = table.getWorldObj();
         if (disposed || world == null || world.isRemote) return;
         long time = world.getTotalWorldTime();
-        boolean scan = time % 20 == 0;
+        boolean sample = time % 20 == 0;
         Iterator<Map.Entry<UUID, BotState>> entries = bots.entrySet()
             .iterator();
         while (entries.hasNext()) {
@@ -77,7 +81,6 @@ public class TableBotLifecycle {
             if (member(entry.getKey()) == null) {
                 if (entry.getValue().entity != null) world.removeEntity(entry.getValue().entity);
                 entries.remove();
-                scan = true;
                 table.markDirty();
             }
         }
@@ -90,23 +93,26 @@ public class TableBotLifecycle {
                 state.chunkX = MathHelper.floor_double(spot.x) >> 4;
                 state.chunkZ = MathHelper.floor_double(spot.z) >> 4;
                 bots.put(seat.uuid, state);
-                scan = true;
             }
             EntityAutoPlayer bot = state.entity;
             if (bot != null) {
                 // Save current configuration even when an external removal has already marked the bot dead.
-                if (scan || !bot.isEntityAlive()) capture(state);
+                if (sample || !bot.isEntityAlive()) capture(state);
+                if (sample) {
+                    if (state.sampledAge == bot.ticksExisted && bot.isEntityAlive()
+                        && world.getEntityByID(bot.getEntityId()) == bot && !world.loadedEntityList.contains(bot)) {
+                        world.removePlayerEntityDangerously(bot);
+                    }
+                    state.sampledAge = bot.ticksExisted;
+                }
                 int chunkX = MathHelper.floor_double(bot.posX) >> 4;
                 int chunkZ = MathHelper.floor_double(bot.posZ) >> 4;
                 if (state.chunkX != chunkX || state.chunkZ != chunkZ) capture(state);
                 if (!bot.isEntityAlive() || world.getEntityByID(bot.getEntityId()) != bot) {
                     state.entity = null;
-                    scan |= time >= state.retryAt;
                 }
-            } else scan |= time >= state.retryAt;
+            }
         }
-        if (bots.isEmpty()) return;
-        if (scan) discover();
         boolean changed = false;
         for (Map.Entry<UUID, BotState> entry : bots.entrySet()) {
             BotState state = entry.getValue();
@@ -122,6 +128,12 @@ public class TableBotLifecycle {
             // Loading either chunk here could revive a bot that is still saved in an unloaded chunk.
             if (!loaded(world, state.chunkX, state.chunkZ)
                 || !loaded(world, MathHelper.floor_double(spot.x) >> 4, MathHelper.floor_double(spot.z) >> 4)) continue;
+            EntityAutoPlayer existing = findInChunk(world, state.chunkX, state.chunkZ, player.uuid);
+            if (existing != null) {
+                state.entity = existing;
+                changed |= existing.synchronizeSeat(table, player);
+                continue;
+            }
             EntityAutoPlayer bot = new EntityAutoPlayer(world);
             bot.restoreSeat(table, player, state.config);
             if (!world.spawnEntityInWorld(bot) || !bot.isEntityAlive()) {
@@ -140,35 +152,19 @@ public class TableBotLifecycle {
             .chunkExists(chunkX, chunkZ) && world.getChunkFromChunkCoords(chunkX, chunkZ).isChunkLoaded;
     }
 
-    private void discover() {
-        World world = table.getWorldObj();
-        Set<EntityAutoPlayer> observed = new HashSet<>();
-        for (Entity entity : world.loadedEntityList) {
-            if (!(entity instanceof EntityAutoPlayer bot)) continue;
-            BotState state = bots.get(bot.getUniqueID());
-            boolean attached = table.getBlockPos()
-                .equals(bot.tablePos);
-            if (state == null) {
-                if (attached) world.removeEntity(bot);
-                continue;
+    private static EntityAutoPlayer findInChunk(World world, int x, int z, UUID id) {
+        for (List<?> section : world.getChunkFromChunkCoords(x, z).entityLists) {
+            for (Object entity : section) {
+                if (entity instanceof EntityAutoPlayer bot && bot.isEntityAlive() && id.equals(bot.getUniqueID())
+                    && world.getEntityByID(bot.getEntityId()) == bot) return bot;
             }
-            if (!bot.isEntityAlive()) {
-                world.removeEntity(bot);
-                state.retryAt = Math.max(state.retryAt, world.getTotalWorldTime() + 1);
-            } else if (state.entity == null) {
-                state.entity = bot;
-                capture(state);
-            } else if (state.entity != bot) world.removeEntity(bot);
-            if (state.entity == bot) observed.add(bot);
         }
-        for (BotState state : bots.values()) {
-            EntityAutoPlayer bot = state.entity;
-            if (bot == null || observed.contains(bot)) continue;
-            capture(state);
-            // Repair stale tracking and chunk membership left by removals that bypass World.removeEntity.
-            if (world.getEntityByID(bot.getEntityId()) == bot) world.removePlayerEntityDangerously(bot);
-            state.entity = null;
-        }
+        return null;
+    }
+
+    public boolean isPresent(UUID id) {
+        BotState state = bots.get(id);
+        return state != null && state.entity != null && state.entity.isEntityAlive();
     }
 
     public void remove(UUID id) {
@@ -176,9 +172,6 @@ public class TableBotLifecycle {
         if (world == null || world.isRemote) return;
         BotState state = bots.remove(id);
         if (state != null && state.entity != null) world.removeEntity(state.entity);
-        for (Entity entity : world.loadedEntityList) {
-            if (entity instanceof EntityAutoPlayer && id.equals(entity.getUniqueID())) world.removeEntity(entity);
-        }
         table.markDirty();
     }
 
@@ -188,10 +181,6 @@ public class TableBotLifecycle {
         disposed = true;
         for (BotState state : bots.values()) {
             if (state.entity != null) world.removeEntity(state.entity);
-        }
-        for (Entity entity : world.loadedEntityList) {
-            if (entity instanceof EntityAutoPlayer bot && (table.getBlockPos()
-                .equals(bot.tablePos) || member(bot.getUniqueID()) != null)) world.removeEntity(bot);
         }
         bots.clear();
     }

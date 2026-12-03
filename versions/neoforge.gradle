@@ -1,0 +1,37 @@
+apply from: '../common.gradle'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+neoForge {
+    version = neoforge_version
+    if (project.hasProperty('parchment_version')) {
+        parchment {
+            minecraftVersion = minecraft_version
+            mappingsVersion = parchment_version
+        }
+    }
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods { minopp { sourceSet(sourceSets.main) } }
+}
+
+dependencies {
+    implementation "dev.isxander:yet-another-config-lib:${yacl_version}"
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def metadata = [mod_version: project.version, minecraft_version: minecraft_version,
+                    loader_version: neoforge_version, yacl_version: yacl_version.split('\\+')[0]]
+    inputs.properties(metadata)
+    expand(metadata)
+    from(metadataDirectory)
+    into(layout.buildDirectory.dir('generated/sources/modMetadata'))
+}
+
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)

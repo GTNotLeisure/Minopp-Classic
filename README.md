@@ -45,7 +45,8 @@
 
 ## 🔧 Required Dependencies
 
-* [GTNHLib (>= 0.11.54)](https://github.com/GTNewHorizons/GTNHLib)
+* Minecraft 1.7.10 requires [GTNHLib (>= 0.11.54)](https://github.com/GTNewHorizons/GTNHLib).
+* Modern ports require the matching Minecraft and loader build of [YetAnotherConfigLib](https://modrinth.com/mod/yacl) on both the client and the server.
 
 Optional:
 
@@ -60,7 +61,8 @@ Optional:
 * **Official rules**: challenge a Wild Draw Four, use the official opening card, score points to a target (single round, 200, 300, 500, 750, 1000 or your own number), and see a settlement board after every round.
 * **House rules**: Jump-In, Stacking, 7-0, Draw to Match, Play Doubles, Bring a Card, Deflect, Mercy Rule, and more.
 * **Team mode**: up to 10 equally sized teams, optional team relay.
-* **Bots**: seat bots from the table lobby (left click adds, right click removes). Bots stay at their table, and a stand-in plays for anyone who disconnects mid-game.
+* **Bots**: seat bots from the table lobby. A stand-in takes an absent player's turn after 15 seconds and waits 2 seconds on subsequent turns until the player returns.
+* **Unattended tables**: when no seated player is within 16 blocks for 6,000 world ticks (5 minutes at 20 TPS), the table ends the round and releases all seats and bots. Returning before cleanup cancels the countdown. Rules, rewards and match scores are kept. Classic demonstration tables are exempt.
 * **Saved designs**: keep your favorite pack and rule setups and apply them to any table.
 * **Animations**: direction arrows on the table, bouncing skip signs, a coin toss for 50/50, the Time Balloon swelling over its holder, flying cards, and particles for expansion cards.
 * **Translations**: English, 简体中文, 繁體中文（台灣）, 繁體中文（香港）, Deutsch and 日本語.
@@ -236,9 +238,19 @@ Names come from lang keys: `gui.mymod.sound.pack.arcade` (and `.desc`), `gui.mym
 
 ## 📥 Downloads & Compatibility
 
-| Minecraft | Forge | Status | Download |
-|:---------:|:-----:|:------:|:---------|
-| **1.7.10** | `10.13.4.1614` | ✅ **Supported** | [![Latest](https://img.shields.io/badge/Download-Latest-success)](https://github.com/GTNotLeisure/Minopp-Classic/releases/latest) |
+Choose the JAR for your Minecraft version and loader on the [releases page](https://github.com/GTNotLeisure/Minopp-Classic/releases).
+
+| Minecraft | Loader used for the build | Project directory |
+|-----------|---------------------------|-------------------|
+| 1.7.10 | Forge 10.13.4.1614 | Repository root |
+| 1.20.1 | Forge 47.4.28 | `versions/forge_1_20_1` |
+| 1.21 | NeoForge 21.0.167 | `versions/neoforge_1_21` |
+| 1.21.1 | NeoForge 21.1.244 | `versions/neoforge_1_21_1` |
+| 26.3 | NeoForge 26.3.0.119 | `versions/neoforge_26_3` |
+
+## 🧱 Building
+
+Run `./gradlew assemble` (Windows: `gradlew.bat assemble`) in the project directory above. The mod JAR is written to that project's `build/libs/`. Use JDK 17 for Forge 1.20.1, JDK 21 for NeoForge 1.21 and 1.21.1, and JDK 25 for Classic and NeoForge 26.3.
 
 <hr>
 

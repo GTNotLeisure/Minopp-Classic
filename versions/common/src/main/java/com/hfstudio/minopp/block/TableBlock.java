@@ -81,6 +81,14 @@ public class TableBlock extends Block implements EntityBlock {
         for (TablePart part : PARTS) {
             if (part != first) level.setBlock(part.position(origin), state.setValue(PART, part), Block.UPDATE_ALL);
         }
+        if (placer instanceof Player player && level.getBlockEntity(origin) instanceof TableEntity table) table.setOwner(player);
+    }
+
+    public static boolean mayBreak(Player player, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof TableBlock)) return true;
+        BlockPos origin = state.getValue(PART).origin(pos);
+        Level level = player.level();
+        return level.hasChunkAt(origin) && (!(level.getBlockEntity(origin) instanceof TableEntity table) || table.mayBreak(player));
     }
 
     protected void dismantle(ServerLevel level, BlockPos pos, BlockState removed) {
