@@ -1,0 +1,79 @@
+package com.hfstudio.minopp.game;
+
+import java.util.UUID;
+
+import com.hfstudio.minopp.data.GameData;
+import com.hfstudio.minopp.util.NbtUtil;
+
+import net.minecraft.network.chat.MutableComponent;
+
+public class Card implements Comparable<Card> {
+
+    public final int uid;
+    public final CardFace light;
+    public final CardFace dark;
+    public UUID owner;
+
+    public Card(int uid, CardFace light, CardFace dark) {
+        this.uid = uid;
+        this.light = light;
+        this.dark = dark;
+    }
+
+    public CardFace face(boolean darkSide) {
+        return darkSide && dark != null ? dark : light;
+    }
+
+    public CardFace backFace(boolean darkSide) {
+        if (dark == null) return null;
+        return darkSide ? light : dark;
+    }
+
+    public MutableComponent getDisplayName(boolean darkSide) {
+        return face(darkSide).getDisplayName();
+    }
+
+    public GameData toTag() {
+        GameData tag = new GameData();
+        tag.putInt("u", uid);
+        tag.put("l", light.toTag());
+        if (dark != null) tag.put("d", dark.toTag());
+        if (owner != null) NbtUtil.putUUID(tag, "o", owner);
+        return tag;
+    }
+
+    public static Card fromTag(GameData tag) {
+        Card card = new Card(
+            tag.getInt("u"),
+            CardFace.fromTag(tag.compound("l")),
+            tag.contains("d") ? CardFace.fromTag(tag.compound("d")) : null);
+        if (NbtUtil.hasUUID(tag, "o")) card.owner = NbtUtil.getUUID(tag, "o");
+        return card;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof Card c && c.uid == uid);
+    }
+
+    @Override
+    public int hashCode() {
+        return uid;
+    }
+
+    @Override
+    public int compareTo(Card o) {
+        int c = light.compareTo(o.light);
+        return c != 0 ? c : Integer.compare(uid, o.uid);
+    }
+
+    public int compareTo(Card o, boolean darkSide) {
+        int c = face(darkSide).compareTo(o.face(darkSide));
+        return c != 0 ? c : Integer.compare(uid, o.uid);
+    }
+
+    @Override
+    public String toString() {
+        return "Card#" + uid + "[" + light + (dark != null ? " | " + dark : "") + "]";
+    }
+}

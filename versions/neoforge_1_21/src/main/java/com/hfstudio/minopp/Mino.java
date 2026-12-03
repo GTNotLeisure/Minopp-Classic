@@ -1,0 +1,109 @@
+package com.hfstudio.minopp;
+
+import com.hfstudio.minopp.block.MinoTableBlock;
+import com.hfstudio.minopp.block.MinoTableEntity;
+import com.hfstudio.minopp.block.TableCommands;
+import com.hfstudio.minopp.config.GameplayConfig;
+import com.hfstudio.minopp.entity.TableBot;
+import com.hfstudio.minopp.game.CardPack;
+import com.hfstudio.minopp.gui.SettingsNetwork;
+import com.hfstudio.minopp.item.HandActions;
+import com.hfstudio.minopp.item.HandItem;
+import com.hfstudio.minopp.render.HandDisplay;
+
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod("minopp")
+public class Mino {
+
+    private static final DeferredRegister<EntityType<?>> ACTORS = DeferredRegister.create(Registries.ENTITY_TYPE, "minopp");
+    public static final DeferredHolder<EntityType<?>, EntityType<TableBot>> BOT = ACTORS.register("auto_player",
+        () -> EntityType.Builder.<TableBot>of(TableBot::new, MobCategory.MISC).sized(0.5F, 1.8F)
+            .build("minopp:auto_player"));
+
+    private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(BOT.get(), TableBot.createAttributes().build());
+    }
+
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, "minopp");
+    public static final DeferredHolder<MenuType<?>, MenuType<ChestMenu>> TABLE_MENU = MENUS.register("table",
+        () -> new MenuType<>(Mino::clientMenu, FeatureFlags.DEFAULT_FLAGS));
+
+    private static ChestMenu clientMenu(int id, Inventory inventory) {
+        return new ChestMenu(TABLE_MENU.get(), id, inventory, new HandDisplay(), 6);
+    }
+
+    private static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("minopp")
+            .then(Commands.literal("set_table_award").requires(source -> source.hasPermission(2))
+                .executes(context -> TableCommands.award(context.getSource().getPlayerOrException()))));
+    }
+
+    private static void chat(ServerChatEvent event) {
+        HandActions.chat(event.getPlayer(), event.getRawText());
+    }
+
+    private static void attack(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && HandActions.attack(player, event.getTarget())) event.setCanceled(true);
+    }
+
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "minopp");
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("minopp");
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("minopp");
+    public static final DeferredBlock<MinoTableBlock> TABLE = BLOCKS.registerBlock("mino_table", MinoTableBlock::new, Properties.of());
+    public static final DeferredItem<BlockItem> TABLE_ITEM = ITEMS.registerSimpleBlockItem(TABLE);
+    public static final DeferredItem<HandItem> HAND = ITEMS.registerItem("hand_cards", HandItem::new);
+    public static final DeferredItem<Item> COUPON = ITEMS.registerSimpleItem("coupon");
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinoTableEntity>> TABLE_ENTITY = ENTITIES.register(
+        "mino_table", () -> BlockEntityType.Builder.of(MinoTableEntity::new, TABLE.get()).build(null));
+
+    public Mino(IEventBus bus) {
+        CardPack.init();
+        GameplayConfig.FILE.load();
+        ACTORS.register(bus);
+        bus.addListener(Mino::attributes);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        MENUS.register(bus);
+        bus.addListener(SettingsNetwork::register);
+        NeoForge.EVENT_BUS.addListener(Mino::commands);
+        NeoForge.EVENT_BUS.addListener(Mino::chat);
+        NeoForge.EVENT_BUS.addListener(Mino::attack);
+        bus.addListener(Mino::addCreativeItems);
+    }
+
+    private static void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)) {
+            event.accept(TABLE_ITEM.get());
+            event.accept(COUPON.get());
+        }
+    }
+}

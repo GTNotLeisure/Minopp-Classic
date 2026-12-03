@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+
 group = 'com.hfstudio.minopp'
 version = providers.gradleProperty('mod_version').getOrElse('0.0.0-dev')
 
@@ -6,6 +8,53 @@ base {
 }
 
 sourceSets.main.java.srcDir('../../core/src/main/java')
+sourceSets.main.java.srcDir('../../shared/src/main/java')
+sourceSets.main.java.srcDir('../common/src/main/java')
+if (minecraft_version != '26.3') sourceSets.main.java.srcDir('../buffered/src/main/java')
+sourceSets.main.resources.srcDir('../common/src/main/resources')
+apply from: '../card-models.gradle'
+
+def classicAssets = file('../../src/main/resources/assets/minopp')
+def languageDirectory = layout.buildDirectory.dir('generated/resources/minoppLanguage')
+def generateLanguage = tasks.register('generateModernLanguage') {
+    def translations = fileTree(new File(classicAssets, 'lang')) { include '*.lang' }
+    inputs.files(translations)
+    outputs.dir(languageDirectory)
+    doLast {
+        def output = languageDirectory.get().dir('assets/minopp/lang').asFile
+        output.mkdirs()
+        translations.each { source ->
+            def messages = [:]
+            source.eachLine('UTF-8') { line ->
+                int delimiter = line.indexOf('=')
+                if (delimiter > 0 && !line.startsWith('#')) {
+                    def key = line.substring(0, delimiter)
+                    if (key == 'tile.minopp.mino_table.name') key = 'block.minopp.mino_table'
+                    if (key.startsWith('item.minopp.') && key.endsWith('.name')) key = key.dropRight(5)
+                    messages[key] = line.substring(delimiter + 1)
+                }
+            }
+            def name = source.name.toLowerCase(Locale.ROOT).replace('.lang', '.json')
+            new File(output, name).setText(JsonOutput.prettyPrint(JsonOutput.toJson(messages)), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.resources.srcDir(generateLanguage)
+
+tasks.named('processResources', ProcessResources) {
+    filteringCharset = 'UTF-8'
+    from(classicAssets) {
+        into 'assets/minopp'
+        include 'blockstates/**', 'models/block/**', 'sounds.json', 'sounds/**'
+        filesMatching('models/block/*.json') {
+            filter { line -> line.replace('minecraft:blocks/planks_spruce', 'minecraft:block/spruce_planks')
+                .replace('minecraft:blocks/log_big_oak', 'minecraft:block/dark_oak_log')
+                .replace('minopp:blocks/', 'minopp:block/') }
+        }
+    }
+    from(new File(classicAssets, 'textures/blocks')) { into 'assets/minopp/textures/block' }
+    from(new File(classicAssets, 'textures/items')) { into 'assets/minopp/textures/item' }
+}
 
 tasks.withType(Jar).configureEach {
     from('../../LICENSE.txt')
@@ -16,6 +65,14 @@ repositories {
     maven {
         url = uri('https://maven.isxander.dev/releases')
         content { includeGroup 'dev.isxander' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = uri('https://maven.quiltmc.org/repository/release') } }
+        filter { includeGroup 'org.quiltmc.parsers' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = uri('https://thedarkcolour.github.io/KotlinForForge/') } }
+        filter { includeGroup 'thedarkcolour' }
     }
 }
 

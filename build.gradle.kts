@@ -9,13 +9,14 @@ minecraft {
 // Compile the shared sources through Classic's Java 8 bytecode downgrader.
 sourceSets.main {
     java.srcDir("core/src/main/java")
+    java.srcDir("shared/src/main/java")
 }
 
 tasks.named("compileJava") {
     dependsOn(gradle.includedBuild("core").task(":classes"))
 }
 
-tasks.withType<Jar>().configureEach {
+tasks.withType<Jar>().matching { it.name == "jar" || it.name == "sourcesJar" }.configureEach {
     from("LICENSE.txt")
 }
 

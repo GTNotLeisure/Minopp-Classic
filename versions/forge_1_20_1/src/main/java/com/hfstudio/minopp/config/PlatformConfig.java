@@ -1,0 +1,24 @@
+package com.hfstudio.minopp.config;
+
+import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
+import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.fml.loading.FMLPaths;
+
+public class PlatformConfig {
+
+    private PlatformConfig() {}
+
+    public static <T> ConfigClassHandler<T> handler(String name, Class<T> type) {
+        return ConfigClassHandler.createBuilder(type)
+            .id(new ResourceLocation("minopp", name))
+            .serializer(handler -> GsonConfigSerializerBuilder.create(handler)
+                .setPath(FMLPaths.CONFIGDIR.get().resolve("minopp-" + name + ".json")).build())
+            .build();
+    }
+
+    public static boolean operator(ServerPlayer player) {
+        return player.hasPermissions(2);
+    }
+}

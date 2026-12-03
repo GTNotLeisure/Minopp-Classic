@@ -1,0 +1,21 @@
+{
+  "gui_light": "front",
+  "textures": { "particle": "#frame", "back": "minopp:item/card/back" },
+  "elements": [
+    {
+      "from": [3, 0, 7.8], "to": [13, 16, 8.2],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#back" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#frame" }
+      }
+    },
+    {
+      "from": [3, 0, 8.22], "to": [13, 16, 8.22],
+      "faces": { "south": { "uv": [0, 0, 16, 16], "texture": "#symbol" } }
+    }
+  ],
+  "display": {
+    "gui": { "rotation": [0, 0, 0], "scale": [1, 1, 1] },
+    "fixed": { "rotation": [0, 0, 0], "scale": [1, 1, 1] }
+  }
+}

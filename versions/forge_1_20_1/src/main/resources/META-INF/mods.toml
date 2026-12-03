@@ -28,4 +28,4 @@ modId="yet_another_config_lib_v3"
 mandatory=true
 versionRange="[${yacl_version},)"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"

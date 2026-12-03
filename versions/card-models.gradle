@@ -1,0 +1,82 @@
+import groovy.json.JsonOutput
+
+def art = file('../../src/main/resources/assets/minopp/textures/cards/classic')
+def generated = layout.buildDirectory.dir('generated/resources/cardModels')
+def modernItemFormat = minecraft_version == '26.3'
+
+def generateCardModels = tasks.register('generateCardModels') {
+    inputs.files(fileTree(art) { include 'frame_*.png', 'num_*.png', 'symbol_*.png' })
+    inputs.property('modernItemFormat', modernItemFormat)
+    outputs.dir(generated)
+    doLast {
+        def directory = generated.get().asFile
+        def assets = new File(directory, 'assets/minopp')
+        def writeJson = { path, value ->
+            def file = new File(assets, path)
+            file.parentFile.mkdirs()
+            file.setText(JsonOutput.toJson(value), 'UTF-8')
+        }
+        def layers = art.listFiles().collect { it.name - '.png' }.sort()
+        def frames = layers.findAll { it.startsWith('frame_') }
+        def symbols = layers.findAll { it.startsWith('symbol_') || it.startsWith('num_') }
+        def models = []
+        def lookup = new StringBuilder()
+        frames.each { frame ->
+            symbols.each { symbol ->
+                int id = models.size() + 1
+                def key = "${frame.substring(6)}/${symbol}"
+                def model = "minopp:item/card/${key}"
+                lookup.append(key).append('=').append(id).append('\n')
+                writeJson("models/item/card/${key}.json", [
+                    parent: 'minopp:item/card_face',
+                    textures: [frame: "minopp:item/card/${frame}", symbol: "minopp:item/card/${symbol}"]
+                ])
+                models << (modernItemFormat
+                    ? [threshold: id, model: [type: 'minecraft:model', model: model]]
+                    : [predicate: [custom_model_data: id], model: model])
+            }
+        }
+        int baseCount = models.size()
+        ['winter', 'noir'].eachWithIndex { theme, themeIndex ->
+            frames.eachWithIndex { frame, frameIndex ->
+                symbols.eachWithIndex { symbol, symbolIndex ->
+                    int id = (themeIndex + 1) * baseCount + frameIndex * symbols.size() + symbolIndex + 1
+                    def key = "${frame.substring(6)}/${symbol}"
+                    def model = "minopp:item/card/${theme}/${key}"
+                    writeJson("models/item/card/${theme}/${key}.json", [
+                        parent: "minopp:item/card/${key}", textures: [frame: "minopp:item/card/${theme}/${frame}",
+                            back: "minopp:item/card/${theme}/back"]
+                    ])
+                    models << (modernItemFormat
+                        ? [threshold: id, model: [type: 'minecraft:model', model: model]]
+                        : [predicate: [custom_model_data: id], model: model])
+                }
+            }
+        }
+        lookup.append("baseCount=").append(baseCount).append('\n')
+        def fallback = 'minopp:item/hand_cards'
+        if (modernItemFormat) {
+            writeJson('items/hand_cards.json', [model: [type: 'minecraft:range_dispatch',
+                property: 'minecraft:custom_model_data', index: 0, entries: models,
+                fallback: [type: 'minecraft:model', model: fallback]]])
+        }
+        def hand = [parent: 'minecraft:item/generated', textures: [layer0: 'minopp:item/hand_cards']]
+        if (!modernItemFormat) hand.overrides = models
+        writeJson('models/item/hand_cards.json', hand)
+        new File(directory, 'minopp-card-models.properties').setText(lookup.toString(), 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir(generateCardModels)
+
+tasks.named('processResources', ProcessResources) {
+    ['winter', 'noir'].each { theme ->
+        from(new File(art.parentFile, theme)) {
+            include 'back.png', 'frame_*.png'
+            into "assets/minopp/textures/item/card/${theme}"
+        }
+    }
+    from(art) {
+        include 'back.png', 'frame_*.png', 'num_*.png', 'symbol_*.png'
+        into 'assets/minopp/textures/item/card'
+    }
+}
