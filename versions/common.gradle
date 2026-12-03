@@ -1,0 +1,24 @@
+group = 'com.hfstudio.minopp'
+version = providers.gradleProperty('mod_version').getOrElse('0.0.0-dev')
+
+base {
+    archivesName = "minopp-${loader}-${minecraft_version}"
+}
+
+sourceSets.main.java.srcDir('../../core/src/main/java')
+
+tasks.withType(Jar).configureEach {
+    from('../../LICENSE.txt')
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://maven.isxander.dev/releases')
+        content { includeGroup 'dev.isxander' }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

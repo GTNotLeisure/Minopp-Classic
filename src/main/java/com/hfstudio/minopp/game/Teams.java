@@ -15,7 +15,7 @@ public class Teams {
 
     private Teams() {}
 
-    public static final int MAX_TEAMS = 10;
+    public static final int MAX_TEAMS = GameRules.MAX_TEAMS;
 
     private static final EnumChatFormatting[] FORMATS = { EnumChatFormatting.RED, EnumChatFormatting.BLUE,
         EnumChatFormatting.GREEN, EnumChatFormatting.YELLOW, EnumChatFormatting.DARK_PURPLE, EnumChatFormatting.GOLD,

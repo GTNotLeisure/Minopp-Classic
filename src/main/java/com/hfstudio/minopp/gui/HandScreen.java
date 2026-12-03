@@ -339,8 +339,7 @@ public class HandScreen extends GuiScreen {
         drawButton.displayString = Chat.translatable(drawn ? "gui.minopp.hand.pass" : "gui.minopp.hand.draw")
             .getFormattedText();
         drawButton.enabled = myTurn;
-        boolean canShout = ctx != null && myTurn && !ctx.me.hasShoutedMino && ctx.hand.size() <= 2;
-        shoutButton.enabled = canShout;
+        shoutButton.enabled = canShout(ctx);
         shoutButton.displayString = Chat.translatable("gui.minopp.hand.shout")
             .getFormattedText();
     }
@@ -732,9 +731,14 @@ public class HandScreen extends GuiScreen {
         if (mc.currentScreen == previous) resumeAfterChoice = false;
     }
 
+    private static boolean canShout(Context ctx) {
+        return ctx != null && !ctx.me.hasShoutedMino
+            && (ctx.me.hand.size() == 1 || ctx.me.hand.size() == 2 && ctx.isMyTurn());
+    }
+
     public static void shout(Context ctx) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!ctx.isMyTurn() || ctx.me.hasShoutedMino || ctx.me.hand.size() > 2) return;
+        if (!canShout(ctx)) return;
         mc.thePlayer.sendChatMessage("/minopp shout");
     }
 

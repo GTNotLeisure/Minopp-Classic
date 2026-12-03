@@ -6,7 +6,21 @@ minecraft {
     extraRunJvmArguments.addAll("-Xmx8G", "-Xms8G", "-Dgtnhlib.dumpkeys=true")
 }
 
+// Compile the shared sources through Classic's Java 8 bytecode downgrader.
+sourceSets.main {
+    java.srcDir("core/src/main/java")
+}
+
+tasks.named("compileJava") {
+    dependsOn(gradle.includedBuild("core").task(":classes"))
+}
+
+tasks.withType<Jar>().configureEach {
+    from("LICENSE.txt")
+}
+
 tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
     options.annotationProcessorPath = configurations.annotationProcessor.get()
 }
 

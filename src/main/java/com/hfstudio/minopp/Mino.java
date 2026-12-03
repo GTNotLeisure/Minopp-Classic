@@ -1,5 +1,6 @@
 package com.hfstudio.minopp;
 
+import java.util.Locale;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
@@ -188,7 +189,7 @@ public class Mino {
     }
 
     public static boolean onServerChatMessage(String rawText, EntityPlayerMP sender) {
-        String normalized = rawText.toLowerCase()
+        String normalized = rawText.toLowerCase(Locale.ROOT)
             .replace(" ", "")
             .replace("!", "")
             .replace("！", "");

@@ -2,13 +2,11 @@ package com.hfstudio.minopp.game;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
-import it.unimi.dsi.fastutil.objects.Reference2IntMap;
-import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 
 public class GameRules {
 
@@ -41,14 +39,14 @@ public class GameRules {
 
         public int clamp(int value) {
             int clamped = Math.max(min, Math.min(max, value));
-            return clamped <= 0 ? clamped : Math.max(MINIMUM_ENABLED.getInt(this), clamped);
+            return clamped <= 0 ? clamped : Math.max(MINIMUM_ENABLED.getOrDefault(this, 0), clamped);
         }
     }
 
     private static final Map<String, Rule> REGISTRY = new LinkedHashMap<>();
     private static final Map<String, List<String>> VALUE_LABELS = new LinkedHashMap<>();
     private static final Map<String, int[]> PRESETS = new LinkedHashMap<>();
-    private static final Reference2IntMap<Rule> MINIMUM_ENABLED = new Reference2IntOpenHashMap<>();
+    private static final Map<Rule, Integer> MINIMUM_ENABLED = new IdentityHashMap<>();
     private static final List<String> BOOLEAN_IDS = new ArrayList<>();
     private static final List<String> BOOLEAN_ID_VIEW = Collections.unmodifiableList(BOOLEAN_IDS);
     private static volatile List<Rule> rules = List.of();
@@ -121,7 +119,8 @@ public class GameRules {
     public static final String NO_BLUFFING = bool("noBluffing", Category.HOUSE, false);
     public static final String CHALLENGE = bool("challengeDraw4", Category.HOUSE, true);
     public static final String TEAM_MODE = bool("teamMode", Category.MODES, false);
-    public static final String TEAM_COUNT = integer("teamCount", Category.MODES, 2, 2, Teams.MAX_TEAMS);
+    public static final int MAX_TEAMS = 10;
+    public static final String TEAM_COUNT = integer("teamCount", Category.MODES, 2, 2, MAX_TEAMS);
     public static final String TEAM_RELAY = bool("teamRelay", Category.MODES, false);
     public static final String PLAY_DRAWN = bool("playDrawnCard", Category.BASIC, true);
     public static final String DISCARD_PILE = bool("separateDiscardPile", Category.BASIC, false);

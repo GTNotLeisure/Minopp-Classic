@@ -1,15 +1,10 @@
 package com.hfstudio.minopp.render;
 
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.hfstudio.minopp.render.SpriteContour.Edge;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
-@SideOnly(Side.CLIENT)
 public record SpriteContour(List<Edge> edges) {
 
     public static final SpriteContour EMPTY = new SpriteContour(List.of());
@@ -28,9 +23,10 @@ public record SpriteContour(List<Edge> edges) {
     /**
      * Merges adjacent boundary pixels into spans without filling transparent corners or holes.
      */
-    public static SpriteContour fromImage(BufferedImage image) {
-        int width = image.getWidth(), height = image.getHeight();
-        int[] pixels = image.getRGB(0, 0, width, height, null, 0, width);
+    public static SpriteContour fromPixels(int[] pixels, int width, int height) {
+        if (width <= 0 || height <= 0 || (long) width * height != pixels.length) {
+            throw new IllegalArgumentException("Expected one ARGB pixel per sprite coordinate");
+        }
         List<Edge> edges = new ArrayList<>();
         horizontal(pixels, width, height, -1, edges);
         horizontal(pixels, width, height, 1, edges);

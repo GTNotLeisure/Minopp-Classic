@@ -241,7 +241,7 @@ public class BlockEntityMinoTable extends TileEntity {
     }
 
     public BlockPos getBlockPos() {
-        return BlockPos.of(this);
+        return new BlockPos(xCoord, yCoord, zCoord);
     }
 
     @Override

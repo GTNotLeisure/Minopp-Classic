@@ -24,16 +24,38 @@ permissions:
   pull-requests: read
 
 jobs:
+  build-ports:
+    if: github.event_name == 'push' && github.ref_name != 'dev-build'
+    uses: ./.github/workflows/build-ports.yml
+    with:
+      version: ${{ github.ref_name }}
+
   release-tags:
+    needs: build-ports
     if: github.event_name == 'push' && github.ref_name != 'dev-build'
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/release-tags.yml@master
     secrets: inherit
 
-  release-notes:
+  upload-ports:
     needs: release-tags
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mod-*
+          merge-multiple: true
+          path: jars
+      - name: Attach versioned mods to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" jars/*.jar --repo "$GITHUB_REPOSITORY" --clobber
+
+  release-notes:
+    needs: upload-ports
     if: >-
       always() && !cancelled() &&
-      (needs.release-tags.result == 'success' || github.event_name == 'workflow_dispatch')
+      (needs.upload-ports.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     concurrency:
       group: release-notes-${{ inputs.tag || github.ref_name }}

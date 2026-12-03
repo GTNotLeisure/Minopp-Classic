@@ -4,6 +4,11 @@
 /.vscode/
 /run/*
 /build/
+/core/build/
+/versions/*/build/
+/versions/*/run/
+/versions/*/runs/
+/versions/*/.idea/
 /docs/
 /eclipse/
 .classpath

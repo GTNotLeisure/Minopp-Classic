@@ -422,7 +422,8 @@ public class GameOverlayLayer {
                 .getFormattedText();
             String flexMessage = Chat.translatable("gui.minopp.play.cursor.flex")
                 .getFormattedText();
-            boolean isShouting = classic && !isPass && BlockMinoTable.Client.isShoutModifierHeld();
+            boolean isShouting = classic && !isPass && me != null && me.hand.size() == 2
+                && BlockMinoTable.Client.isShoutModifierHeld();
             boolean isFlexing = classic && !isPass
                 && BlockMinoTable.Client.isFlexModifierHeld()
                 && me != null

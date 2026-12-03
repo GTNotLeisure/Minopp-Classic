@@ -162,7 +162,7 @@ public class BlockMinoTable extends Block {
             }
             PlayContext.PlayChoices choices = new PlayContext.PlayChoices();
             choices.useFlex = useFlex;
-            choices.shout = isShoutModifierHeld() && realPlayer.hand.size() <= 2;
+            choices.shout = isShoutModifierHeld() && realPlayer.hand.size() == 2;
 
             CardType.Choice choice = type.choiceFor(useFlex);
             boolean needsColor = choice.needsColor();

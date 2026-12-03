@@ -28,6 +28,7 @@ import com.hfstudio.minopp.block.BlockEntityMinoTable;
 import com.hfstudio.minopp.effect.GrantRewardEffectEvent;
 import com.hfstudio.minopp.effect.PlayerFireworkEffectEvent;
 import com.hfstudio.minopp.effect.PlayerGlowEffectEvent;
+import com.hfstudio.minopp.platform.TurnTransitionNbt;
 import com.hfstudio.minopp.util.Chat;
 import com.hfstudio.minopp.util.NbtUtil;
 
@@ -963,6 +964,9 @@ public class CardGame {
         }
         doDiscardCard(cardPlayer, card, report);
         GameSounds.cardPlayed(report, type, useFlex);
+        if (choices.shout && cardPlayer.hand.size() == 1 && !cardPlayer.hasShoutedMino) {
+            announceMino(cardPlayer, report);
+        }
 
         if (!type.keepsColor) {
             if (face.isWild()) {
@@ -1003,12 +1007,6 @@ public class CardGame {
         if (danceOwner != null && !cardPlayer.uuid.equals(danceOwner) && !face.isNumber()) {
             drawCards(cardPlayer, 2, report);
             report.messageAll(Chat.translatable("game.minopp.play.dance_penalty", cardPlayer.name));
-        }
-
-        if (choices.shout && cardPlayer.hand.size() < 2 && !cardPlayer.hasShoutedMino) {
-            cardPlayer.hasShoutedMino = true;
-            report.sound(Mino.id("game.mino_shout"), 0);
-            report.messageAll(Chat.translatable("game.minopp.play.mino_shout", cardPlayer.name));
         }
 
         if (rule(GameRules.SEVEN_ZERO) && face.isNumber() && !cardPlayer.hand.isEmpty()) {
@@ -1219,23 +1217,27 @@ public class CardGame {
 
     public ActionReport shoutMino(CardPlayer player) {
         ActionReport report = ActionReport.builder(this, player);
-        if (isTurnTransitioning()) return report.fail(Chat.translatable("game.minopp.play.turn_transition"));
         CardPlayer realPlayer = deAmputate(player);
         if (realPlayer == null || realPlayer.eliminated)
             return report.fail(Chat.translatable("game.minopp.play.no_player"));
-        if (!realPlayer.hasShoutedMino) {
-            int idx = players.indexOf(realPlayer);
-            if (idx != currentPlayerIndex || awaitingCutIn) {
+        if (realPlayer.hasShoutedMino) return null;
+        if (realPlayer.hand.size() != 1) {
+            if (isTurnTransitioning()) return report.fail(Chat.translatable("game.minopp.play.turn_transition"));
+            if (!realPlayer.equals(currentPlayer()) || awaitingCutIn) {
                 return report.fail(Chat.translatable("game.minopp.play.mino_shout_not_turn"));
             }
-            if (realPlayer.hand.size() > 2) {
+            if (realPlayer.hand.size() != 2) {
                 return report.fail(Chat.translatable("game.minopp.play.mino_shout_too_early"));
             }
-            realPlayer.hasShoutedMino = true;
-            report.sound(Mino.id("game.mino_shout"), 0);
-            return report.messageAll(Chat.translatable("game.minopp.play.mino_shout", realPlayer.name));
         }
-        return null;
+        announceMino(realPlayer, report);
+        return report;
+    }
+
+    private void announceMino(CardPlayer player, ActionReport report) {
+        player.hasShoutedMino = true;
+        report.sound(Mino.id("game.mino_shout"), 0);
+        report.messageAll(Chat.translatable("game.minopp.play.mino_shout", player.name));
     }
 
     public ActionReport doubtMino(CardPlayer player, UUID targetPlayerWithoutHand) {
@@ -3149,7 +3151,7 @@ public class CardGame {
         }
         if (tag.hasKey("resumePoint")) resumePoint = ResumePoint.valueOf(tag.getString("resumePoint"));
         if (tag.hasKey("turnTransition", 10))
-            turnTransition = TurnTransition.fromTag(tag.getCompoundTag("turnTransition"));
+            turnTransition = TurnTransitionNbt.read(tag.getCompoundTag("turnTransition"));
         if (turnTransition != null && tag.hasKey("transitionResume"))
             transitionResume = ResumePoint.valueOf(tag.getString("transitionResume"));
         if (tag.hasKey("suspendedDraw", 10)) {
@@ -3286,7 +3288,7 @@ public class CardGame {
         tag.setInteger("cutInTicks", cutInTicks);
         tag.setInteger("hurryTicks", hurryTicks);
         tag.setInteger("turnTimeTicks", turnTimeTicks);
-        if (turnTransition != null) tag.setTag("turnTransition", turnTransition.toTag());
+        if (turnTransition != null) tag.setTag("turnTransition", TurnTransitionNbt.write(turnTransition));
         if (isTurnTransitioning()) tag.setString("transitionResume", transitionResume.name());
         tag.setBoolean("decisionRepeatsTurn", decisionRepeatsTurn);
         if (automaticDrawPlayer != null) NbtUtil.putUUID(tag, "automaticDrawPlayer", automaticDrawPlayer);

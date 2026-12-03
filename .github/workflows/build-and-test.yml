@@ -1,5 +1,5 @@
 
-name: Build and test
+name: Build all versions
 
 on:
   pull_request:
@@ -9,8 +9,22 @@ on:
     branches: [ master, main, release/** ]
 
 jobs:
-  build-and-test:
-    uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
-    secrets: inherit
-    with:
-     timeout: 150
+  classic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: |
+            8
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --build-cache :core:assemble assemble
+
+  modern:
+    uses: ./.github/workflows/build-ports.yml

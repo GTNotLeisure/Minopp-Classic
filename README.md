@@ -169,8 +169,10 @@ The **Classic** deck provides the number cards. Packs without numbers always get
 
 * Hold the hand cards and **right click** to enter interaction mode. Right click again (or Esc) to move freely.
 * **A / D**, arrow keys or the mouse wheel pick a card. **Space** or left click plays it. **Q** draws or passes.
-* Shout **Mino!** with the button, by holding Ctrl while playing, or by typing "Mino" in chat. You can only shout on your own turn with two cards or fewer.
-* Hit a player who forgot to shout to catch them.
+* With two cards in hand, hold **Right Ctrl** while playing one to shout **Mino!**. You can also use the shout button on your turn.
+* If you forget, keep holding your hand item and type **Mino** in chat while you have one card left. This also works during the turn handoff and on another player's turn.
+* To challenge a player who forgot to shout, hit them while holding your hand item.
+* If you still have a bound hand after the table is broken, right-click the air with it at the former table location to discard it.
 * With `classicInteraction=true` the hand is shown on the right and W/S pick a card.
 </details>
 

@@ -182,7 +182,8 @@ public class CardBatch {
                 .getInputStream()) {
                 BufferedImage image = ImageIO.read(stream);
                 if (image == null) throw new IOException("Unsupported sprite image");
-                return SpriteContour.fromImage(image);
+                int width = image.getWidth(), height = image.getHeight();
+                return SpriteContour.fromPixels(image.getRGB(0, 0, width, height, null, 0, width), width, height);
             } catch (IOException e) {
                 Mino.LOGGER.warn("Unable to read card sprite contour {}", location, e);
                 return SpriteContour.EMPTY;

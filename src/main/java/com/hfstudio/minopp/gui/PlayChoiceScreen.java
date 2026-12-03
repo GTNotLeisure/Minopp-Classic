@@ -310,6 +310,7 @@ public class PlayChoiceScreen extends GuiScreen {
             BlockEntityMinoTable.hideHandUntil
                 .put(player.uuid, System.currentTimeMillis() + BlockEntityMinoTable.HandSwapAnimation.DURATION_MS);
         }
+        choices.shout |= player.hand.size() == 2 && BlockMinoTable.Client.isShoutModifierHeld();
         C2SPlayCardPacket.Client.sendPlayCardC2S(gamePos, player, card.uid, choices);
         HandScreen.returnFromChoice();
     }

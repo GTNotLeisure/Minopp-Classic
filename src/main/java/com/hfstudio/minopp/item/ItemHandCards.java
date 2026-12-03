@@ -18,6 +18,7 @@ import com.hfstudio.minopp.block.BlockEntityMinoTable;
 import com.hfstudio.minopp.game.Card;
 import com.hfstudio.minopp.game.CardGame;
 import com.hfstudio.minopp.game.CardPlayer;
+import com.hfstudio.minopp.item.HandCardAccess.Status;
 import com.hfstudio.minopp.util.BlockPos;
 import com.hfstudio.minopp.util.Chat;
 import com.hfstudio.minopp.util.PlayerIdentity;
@@ -33,17 +34,25 @@ public class ItemHandCards extends Item {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World level, EntityPlayer player) {
         if (!level.isRemote) {
-            HandCardAccess.Status status = HandCardAccess.status(level, stack);
-            if (status == HandCardAccess.Status.EXPIRED) stack.stackSize = 0;
-            else if (status != HandCardAccess.Status.VALID)
+            Status status = HandCardAccess.status(level, stack);
+            if (status == Status.EXPIRED || status == Status.LEGACY && isLegacyTableGone(level, stack)) {
+                player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                player.inventory.markDirty();
+                player.inventoryContainer.detectAndSendChanges();
+            } else if (status != Status.VALID)
                 player.addChatComponentMessage(Chat.translatable("game.minopp.play.hand_return_to_table"));
         }
         return stack;
     }
 
+    private static boolean isLegacyTableGone(World world, ItemStack stack) {
+        BlockPos table = ItemDataUtils.getBlockPos(stack);
+        return isLoaded(world, table) && world.getBlock(table.x, table.y, table.z) != Mino.BLOCK_MINO_TABLE;
+    }
+
     @Override
     public void onUpdate(ItemStack stack, World world, Entity holder, int slot, boolean held) {
-        if (!world.isRemote && HandCardAccess.status(world, stack) == HandCardAccess.Status.EXPIRED) {
+        if (!world.isRemote && HandCardAccess.status(world, stack) == Status.EXPIRED) {
             stack.stackSize = 0;
             if (holder instanceof EntityPlayer player && player.inventory.getStackInSlot(slot) == stack) {
                 player.inventory.setInventorySlotContents(slot, null);
@@ -55,7 +64,7 @@ public class ItemHandCards extends Item {
     @Override
     public boolean onEntityItemUpdate(EntityItem entity) {
         if (!entity.worldObj.isRemote
-            && HandCardAccess.status(entity.worldObj, entity.getEntityItem()) == HandCardAccess.Status.EXPIRED) {
+            && HandCardAccess.status(entity.worldObj, entity.getEntityItem()) == Status.EXPIRED) {
             entity.setDead();
             return true;
         }
@@ -75,7 +84,7 @@ public class ItemHandCards extends Item {
     }
 
     public static BlockPos getGamePos(World world, ItemStack stack) {
-        return HandCardAccess.status(world, stack) == HandCardAccess.Status.VALID ? ItemDataUtils.getBlockPos(stack)
+        return HandCardAccess.status(world, stack) == Status.VALID ? ItemDataUtils.getBlockPos(stack)
             : null;
     }
 

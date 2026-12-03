@@ -1,7 +1,5 @@
 package com.hfstudio.minopp.util;
 
-import net.minecraft.tileentity.TileEntity;
-
 public class BlockPos {
 
     public final int x, y, z;
@@ -10,10 +8,6 @@ public class BlockPos {
         this.x = x;
         this.y = y;
         this.z = z;
-    }
-
-    public static BlockPos of(TileEntity te) {
-        return new BlockPos(te.xCoord, te.yCoord, te.zCoord);
     }
 
     public BlockPos offset(int dx, int dy, int dz) {
