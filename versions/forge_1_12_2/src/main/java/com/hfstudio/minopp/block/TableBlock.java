@@ -9,7 +9,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -26,6 +25,17 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import com.hfstudio.minopp.Mino;
+import com.hfstudio.minopp.gui.MenuOpenRequest;
+import com.hfstudio.minopp.gui.MenuOpenRequest.View;
+import com.hfstudio.minopp.gui.TableOpen;
+import com.hfstudio.minopp.gui.WorldHandClient;
+import com.hfstudio.minopp.util.Chat;
+import com.hfstudio.minopp.render.TableParticle;
+import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 @Mod.EventBusSubscriber(modid = "minopp")
 public class TableBlock extends Block {
@@ -46,13 +56,13 @@ public class TableBlock extends Block {
     }
 
     public static final PropertyEnum<Part> PART = PropertyEnum.create("part", Part.class);
-    private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0, 0, 0, 1, 0.94, 1);
+    private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0, 0, 0, 1, 14.9f / 16f, 1);
 
     public TableBlock() {
         super(Material.WOOD);
         setRegistryName(Mino.id("mino_table"));
         setTranslationKey("minopp.mino_table");
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(Mino.TAB);
         setSoundType(SoundType.WOOD);
         setHardness(2);
         setDefaultState(blockState.getBaseState().withProperty(PART, Part.X_LESS_Z_LESS));
@@ -99,22 +109,49 @@ public class TableBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceBlockAt(World world, BlockPos origin) {
-        for (Part part : Part.values()) {
-            BlockPos pos = part.position(origin);
-            if (!world.isBlockLoaded(pos) || !world.getWorldBorder().contains(pos)
-                    || !world.getBlockState(pos).getBlock().isReplaceable(world, pos)) return false;
-        }
-        return true;
-    }
-
-    @Override
     public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase who, ItemStack stack) {
         for (Part part : Part.values()) {
             if (part != Part.X_LESS_Z_LESS) world.setBlockState(part.position(pos), state.withProperty(PART, part), 2);
         }
         if (world.getTileEntity(pos) instanceof BlockEntityMinoTable table && who instanceof EntityPlayer)
             table.setOwner(who.getUniqueID());
+    }
+
+    @Override
+    public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighbor, BlockPos neighborPos) {
+        if (!world.isRemote) world.scheduleUpdate(pos, this, 1);
+    }
+
+    @Override
+    public void updateTick(World world, BlockPos pos, IBlockState state, Random random) {
+        BlockPos origin = state.getValue(PART).origin(pos);
+        for (Part part : Part.values())
+            if (!world.isBlockLoaded(part.position(origin))) return;
+        for (Part part : Part.values()) {
+            IBlockState neighbor = world.getBlockState(part.position(origin));
+            if (neighbor.getBlock() != this || neighbor.getValue(PART) != part) {
+                world.setBlockToAir(pos);
+                return;
+            }
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean addHitEffects(IBlockState state, World world, RayTraceResult target, ParticleManager manager) {
+        BlockPos pos = target.getBlockPos();
+        double x = pos.getX() + world.rand.nextDouble();
+        double z = pos.getZ() + world.rand.nextDouble();
+        manager.addEffect(new TableParticle(world, x, pos.getY() + 0.9, z, 0, 0, 0)
+                .multiplyVelocity(0.2F).multipleParticleScaleBy(0.6F));
+        return true;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean addDestroyEffects(World world, BlockPos pos, ParticleManager manager) {
+        manager.addBlockDestroyEffects(pos, Blocks.PLANKS.getStateFromMeta(1));
+        return true;
     }
 
     public static BlockEntityMinoTable get(World world, BlockPos pos) {
@@ -128,12 +165,24 @@ public class TableBlock extends Block {
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing side, float x, float y, float z) {
-        if (!player.getHeldItem(hand).isEmpty()) return false;
-        if (!world.isRemote) {
+        if (hand != EnumHand.MAIN_HAND) return false;
+        if (!player.getHeldItem(hand).isEmpty() && player.getHeldItem(hand).getItem() != Mino.HAND) return false;
+        return !world.isRemote || Client.activate(world, pos, player, side);
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static class Client {
+        public static boolean activate(World world, BlockPos pos, EntityPlayer player, EnumFacing side) {
             BlockEntityMinoTable table = get(world, pos);
-            if (table != null) table.use(player);
+            if (table == null) return false;
+            if (player.getHeldItemMainhand().isEmpty()) {
+                Mino.NETWORK.sendToServer(new TableOpen(new MenuOpenRequest(pos.toLong(), 0, 0, View.ACTIVATE, side.ordinal(), false)));
+                return true;
+            }
+            if (WorldHandClient.use()) return true;
+            if (table.game() != null) player.sendStatusMessage(Chat.translatable("game.minopp.play.no_player"), true);
+            return false;
         }
-        return true;
     }
 
     @SubscribeEvent
@@ -145,6 +194,11 @@ public class TableBlock extends Block {
 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        if (!world.isRemote) {
+            BlockPos origin = state.getValue(PART).origin(pos);
+            if (pos.equals(origin) && world.getTileEntity(origin) instanceof BlockEntityMinoTable table)
+                table.disposeTable();
+        }
         super.breakBlock(world, pos, state);
         if (world.isRemote) return;
         BlockPos origin = state.getValue(PART).origin(pos);

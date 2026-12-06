@@ -1,15 +1,20 @@
 package com.hfstudio.minopp.block;
 
+import com.hfstudio.minopp.Mino;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import com.hfstudio.minopp.item.HandBinding;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -46,10 +51,18 @@ public class TableBlock extends Block implements EntityBlock {
         };
     }
 
+    protected InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        ItemStack held = player.getMainHandItem();
+        if (!held.isEmpty() && !held.is(Mino.HAND.get())) return InteractionResult.PASS;
+        interact(state, level, pos, player);
+        return InteractionResult.SUCCESS;
+    }
+
     protected void interact(BlockState state, Level level, BlockPos pos, Player player) {
         BlockPos origin = state.getValue(PART).origin(pos);
-        if (level instanceof ServerLevel && level.getBlockEntity(origin) instanceof TableEntity table)
-            table.use(player);
+        if (player instanceof ServerPlayer server && level.getBlockEntity(origin) instanceof TableEntity table
+                && !HandBinding.useOnTable(server, origin)) table.use(player);
     }
 
     @Override
@@ -100,6 +113,7 @@ public class TableBlock extends Block implements EntityBlock {
             if (anchor.is(this) && anchor.getValue(PART) == TablePart.X_LESS_Z_LESS) level.removeBlock(origin, false);
             return;
         }
+        if (pos.equals(origin) && level.getBlockEntity(origin) instanceof TableEntity table) table.disposeTable();
         for (TablePart part : PARTS) {
             BlockPos other = part.position(origin);
             if (pos.equals(other) || !level.hasChunkAt(other)) continue;
@@ -116,9 +130,10 @@ public class TableBlock extends Block implements EntityBlock {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos origin = state.getValue(PART).origin(pos);
+        for (TablePart part : PARTS)
+            if (!level.hasChunkAt(part.position(origin))) return;
         for (TablePart part : PARTS) {
             BlockPos other = part.position(origin);
-            if (!level.hasChunkAt(other)) continue;
             BlockState neighbor = level.getBlockState(other);
             if (!neighbor.is(this) || neighbor.getValue(PART) != part) {
                 level.removeBlock(pos, false);

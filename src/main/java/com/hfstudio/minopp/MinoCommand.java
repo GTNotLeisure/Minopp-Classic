@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -67,8 +67,8 @@ public class MinoCommand extends CommandBase {
                 requireOp(sender);
                 withPlayerAndGame(player, (game, cardPlayer) -> {
                     ActionReport report = ActionReport.builder(game, cardPlayer);
-                    if (cardPlayer.hand.isEmpty()) return;
-                    game.doDiscardCard(cardPlayer, cardPlayer.hand.get(0), report);
+                    if (!cardPlayer.hand.isEmpty()) game.doDiscardCard(cardPlayer, cardPlayer.hand.get(0), report);
+                    return report;
                 });
             }
             case "force_draw" -> {
@@ -77,6 +77,7 @@ public class MinoCommand extends CommandBase {
                 withPlayerAndGame(player, (game, cardPlayer) -> {
                     ActionReport report = ActionReport.builder(game, cardPlayer);
                     game.doDrawCard(cardPlayer, count, report);
+                    return report;
                 });
             }
             case "set_table_award" -> {
@@ -177,7 +178,7 @@ public class MinoCommand extends CommandBase {
         return tableEntity;
     }
 
-    private static void withPlayerAndGame(EntityPlayerMP player, BiConsumer<CardGame, CardPlayer> action) {
+    private static void withPlayerAndGame(EntityPlayerMP player, BiFunction<CardGame, CardPlayer, ActionReport> action) {
         BlockPos gamePos = ItemHandCards.getHandCardGamePos(player);
         if (gamePos == null) throw new CommandException(
             Chat.translatable("game.minopp.play.no_game")
@@ -186,8 +187,7 @@ public class MinoCommand extends CommandBase {
         if (tableEntity == null || tableEntity.game == null) throw new CommandException("game.minopp.play.no_game");
         CardPlayer cardPlayer = tableEntity.game.deAmputate(ItemHandCards.getCardPlayer(player));
         if (cardPlayer == null) throw new CommandException("game.minopp.play.no_game");
-        action.accept(tableEntity.game, cardPlayer);
-        tableEntity.sync();
+        tableEntity.handleActionResult(action.apply(tableEntity.game, cardPlayer), cardPlayer, player);
     }
 
     @Override

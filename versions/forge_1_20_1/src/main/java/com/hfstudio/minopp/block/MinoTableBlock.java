@@ -10,12 +10,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.function.Consumer;
+
+import com.hfstudio.minopp.render.TableBlockEffects;
+import net.minecraftforge.client.extensions.common.IClientBlockExtensions;
+
 public class MinoTableBlock extends TableBlock {
 
     @Override
+    public void initializeClient(Consumer<IClientBlockExtensions> consumer) {
+        consumer.accept(new TableBlockEffects());
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
-        super.onRemove(state, level, pos, replacement, moved);
         if (!replacement.is(this) && level instanceof ServerLevel serverLevel) dismantle(serverLevel, pos, state);
+        super.onRemove(state, level, pos, replacement, moved);
     }
 
     public MinoTableBlock(Properties properties) {
@@ -24,9 +34,7 @@ public class MinoTableBlock extends TableBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;
-        interact(state, level, pos, player);
-        return InteractionResult.SUCCESS;
+        return interact(state, level, pos, player, hand);
     }
 
     @Override

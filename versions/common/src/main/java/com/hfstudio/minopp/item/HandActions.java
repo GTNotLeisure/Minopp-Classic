@@ -15,8 +15,14 @@ public class HandActions {
     public static void chat(ServerPlayer player, String text) {
         String call = text.toLowerCase(Locale.ROOT).replace(" ", "").replace("!", "").replace("\uFF01", "");
         if (!call.equals("mino") && !call.equals("uno") && !call.equals("minopp")) return;
-        TableEntity table = HandBinding.heldTable(player);
-        if (table != null) table.handle(table.game().shoutMino(table.game().deAmputate(player.getUUID())), player);
+        shout(player);
+    }
+
+    public static boolean shout(ServerPlayer player) {
+        TableEntity table = HandBinding.boundTable(player);
+        if (table == null) return false;
+        table.handle(table.game().shoutMino(table.game().deAmputate(player.getUUID())), player);
+        return true;
     }
 
     public static boolean attack(ServerPlayer player, Entity target) {

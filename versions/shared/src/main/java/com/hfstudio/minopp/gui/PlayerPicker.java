@@ -1,0 +1,190 @@
+package com.hfstudio.minopp.gui;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.hfstudio.minopp.game.CardPlayer;
+import com.hfstudio.minopp.gui.ui.SettingsDraw;
+import com.hfstudio.minopp.gui.ui.UiButton;
+
+public class PlayerPicker {
+    public static final int TILE_W = 52;
+    public static final int TILE_H = 64;
+    private static final int GAP = 8;
+    private static final int HEAD = 18;
+    private final List<CardPlayer> players;
+    private final List<Integer> handSizes;
+    private final int maxSelected;
+    public final List<UUID> selected = new ArrayList<>();
+    private int x0, y0, cols, visibleRows, page;
+    private final List<UiButton> radialTiles = new ArrayList<>();
+    private RadialChoiceLayout radialLayout;
+    private int radialCapacity;
+    private int[] radialBounds;
+    private int focused = -1;
+
+    public PlayerPicker(List<CardPlayer> players, List<Integer> handSizes, int maxSelected) {
+        this.players = players;
+        this.handSizes = handSizes;
+        this.maxSelected = Math.max(1, maxSelected);
+    }
+
+    public void layout(int cx, int top, int maxWidth) {
+        layout(cx, top, maxWidth, Integer.MAX_VALUE);
+    }
+
+    public void layout(int cx, int top, int maxWidth, int maxHeight) {
+        radialBounds = null;
+        radialLayout = null;
+        cols = Math.max(1, Math.min(players.size(), (maxWidth + GAP) / (TILE_W + GAP)));
+        visibleRows = Math.max(
+                1,
+                Math.min(
+                        (players.size() + cols - 1) / cols,
+                        (int) (((long) maxHeight + GAP) / (TILE_H + GAP))));
+        page = Math.min(page, pages() - 1);
+        int totalW = cols * TILE_W + (cols - 1) * GAP;
+        x0 = cx - totalW / 2;
+        y0 = top;
+    }
+
+    public void layoutRadial(int centerX, int centerY, int left, int top, int right, int bottom) {
+        radialBounds = new int[]{centerX, centerY, left, top, right, bottom};
+        int requestedPage = page;
+        for (int count = Math.min(8, Math.max(1, players.size())); count >= 1; count--) {
+            radialCapacity = count;
+            page = Math.min(requestedPage, pages() - 1);
+            radialTiles.clear();
+            int start = page * count;
+            for (int i = start; i < start + count; i++) radialTiles.add(new UiButton(i, 0, 0, TILE_W, TILE_H, ""));
+            radialLayout = RadialChoiceLayout.arrangeFixed(radialTiles, centerX, centerY, left, top, right, bottom);
+            if (radialLayout != null) {
+                int shown = Math.min(count, players.size() - start);
+                if (shown < count) {
+                    radialTiles.subList(shown, count)
+                            .clear();
+                    radialLayout = RadialChoiceLayout
+                            .arrangeFixed(radialTiles, centerX, centerY, left, top, right, bottom);
+                }
+                return;
+            }
+        }
+    }
+
+    public int top() {
+        if (radialLayout != null) return radialTiles.stream()
+                .mapToInt(button -> button.yPosition)
+                .min()
+                .orElse(0);
+        return y0;
+    }
+
+    public int height() {
+        if (radialLayout != null) return radialTiles.stream()
+                .mapToInt(button -> button.yPosition + button.height)
+                .max()
+                .orElse(0) - top();
+        return visibleRows * TILE_H + Math.max(0, visibleRows - 1) * GAP;
+    }
+
+    public int page() {
+        return page;
+    }
+
+    public int pages() {
+        return Math.max(1, (players.size() + capacity() - 1) / capacity());
+    }
+
+    public void scroll(int direction) {
+        page = Math.max(0, Math.min(pages() - 1, page + direction));
+        if (radialBounds != null) layoutRadial(
+                radialBounds[0],
+                radialBounds[1],
+                radialBounds[2],
+                radialBounds[3],
+                radialBounds[4],
+                radialBounds[5]);
+    }
+
+    private int capacity() {
+        if (radialBounds != null) return radialCapacity;
+        return Math.max(1, cols * visibleRows);
+    }
+
+    private int tileX(int i) {
+        if (radialLayout != null) return radialTiles.get(i).xPosition;
+        return x0 + (i % cols) * (TILE_W + GAP);
+    }
+
+    private int tileY(int i) {
+        if (radialLayout != null) return radialTiles.get(i).yPosition;
+        return y0 + (i / cols) * (TILE_H + GAP);
+    }
+
+    public void draw(SettingsCanvas canvas, SettingsDraw ui, SettingsFont font, int mouseX, int mouseY) {
+        if (radialLayout != null) radialLayout.draw(ui, canvas);
+        int start = page * capacity();
+        for (int i = 0; i < capacity() && start + i < players.size(); i++) {
+            CardPlayer p = players.get(start + i);
+            boolean sel = selected.contains(p.uuid);
+            int x = tileX(i), y = tileY(i);
+            boolean hover = mouseX >= x && mouseX < x + TILE_W && mouseY >= y && mouseY < y + TILE_H;
+            if (sel) y -= 4;
+            fill(ui, x + 3, y + 3, x + TILE_W + 3, y + TILE_H + 3, 0x55000000);
+            fill(ui, x, y, x + TILE_W, y + TILE_H, sel ? 0xFFc9a84c : (hover ? 0xFF666666 : 0xFF3a3a3a));
+            fill(ui, x + 1, y + 1, x + TILE_W - 1, y + TILE_H - 1, 0xFF1e1e1e);
+            canvas.head(p.uuid, x + TILE_W / 2 - HEAD / 2, y + 5, HEAD);
+            String name = p.name.length() > 9 ? p.name.substring(0, 8) + "." : p.name;
+            canvas.push();
+            canvas.translate(x + TILE_W / 2f, y + HEAD + 9, 0);
+            canvas.scale(0.75f, 0.75f, 1);
+            font.drawStringWithShadow(name, -font.getStringWidth(name) / 2, 0, 0xFFCCCCCC);
+            canvas.pop();
+            int hand = start + i < handSizes.size() ? handSizes.get(start + i) : 0;
+            if (hand < 0) {
+                font.drawStringWithShadow("?", x + TILE_W / 2 - font.getStringWidth("?") / 2, y + HEAD + 18, 0xFF888888);
+                continue;
+            }
+            int pips = Math.min(hand, 8);
+            for (int k = 0; k < pips; k++) {
+                int px = x + 6 + (k % 4) * 10, py = y + HEAD + 18 + (k / 4) * 9;
+                fill(ui, px, py, px + 7, py + 7, sel ? 0xFFc9a84c : 0xFF555555);
+            }
+            if (hand > 8) font.drawStringWithShadow("+" + (hand - 8), x + TILE_W - 18, y + TILE_H - 10, 0xFF888888);
+        }
+    }
+
+    private void fill(SettingsDraw ui, int x, int y, int right, int bottom, int color) {
+        ui.roundRect(x, y, right, bottom, 0, color);
+    }
+
+    public boolean click(int mouseX, int mouseY) {
+        int start = page * capacity();
+        for (int i = 0; i < capacity() && start + i < players.size(); i++) {
+            int x = tileX(i), y = tileY(i);
+            if (mouseX >= x && mouseX < x + TILE_W && mouseY >= y - 4 && mouseY < y + TILE_H) {
+                focused = start + i;
+                toggleFocused();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void move(int direction) {
+        if (players.isEmpty()) return;
+        focused = Math.floorMod(focused < 0 ? direction > 0 ? 0 : players.size() - 1 : focused + direction, players.size());
+        int nextPage = focused / capacity();
+        if (nextPage != page) scroll(nextPage - page);
+    }
+
+    public void toggleFocused() {
+        if (focused < 0 || focused >= players.size()) return;
+        UUID id = players.get(focused).uuid;
+        if (!selected.remove(id)) {
+            if (selected.size() >= maxSelected) selected.remove(0);
+            selected.add(id);
+        }
+    }
+}

@@ -12,7 +12,8 @@ public class ActionMessageHistory {
     private long revision;
     private List<Entry> snapshot;
 
-    public record Entry(long sequence, ActionMessage message) {}
+    public record Entry(long sequence, ActionMessage message) {
+    }
 
     public void add(ActionMessage message) {
         if (entries.size() == CAPACITY) entries.removeFirst();

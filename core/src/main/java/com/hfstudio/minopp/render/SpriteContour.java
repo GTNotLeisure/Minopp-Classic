@@ -18,7 +18,8 @@ public record SpriteContour(List<Edge> edges) {
      * A directed boundary in normalized sprite coordinates, with UVs inside the adjacent opaque pixels.
      */
     public record Edge(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int nx,
-        int ny) {}
+                       int ny) {
+    }
 
     /**
      * Merges adjacent boundary pixels into spans without filling transparent corners or holes.
@@ -58,8 +59,8 @@ public record SpriteContour(List<Edge> edges) {
                 float x0 = start / (float) width, x1 = x / (float) width;
                 float u0 = (start + 0.5f) / width, u1 = (x - 0.5f) / width;
                 edges.add(
-                    dy < 0 ? new Edge(x1, yEdge, x0, yEdge, u1, v, u0, v, 0, 1)
-                        : new Edge(x0, yEdge, x1, yEdge, u0, v, u1, v, 0, -1));
+                        dy < 0 ? new Edge(x1, yEdge, x0, yEdge, u1, v, u0, v, 0, 1)
+                                : new Edge(x0, yEdge, x1, yEdge, u0, v, u1, v, 0, -1));
             }
         }
     }
@@ -79,8 +80,8 @@ public record SpriteContour(List<Edge> edges) {
                 float y0 = 1 - start / (float) height, y1 = 1 - y / (float) height;
                 float v0 = (start + 0.5f) / height, v1 = (y - 0.5f) / height;
                 edges.add(
-                    dx < 0 ? new Edge(xEdge, y0, xEdge, y1, u, v0, u, v1, -1, 0)
-                        : new Edge(xEdge, y1, xEdge, y0, u, v1, u, v0, 1, 0));
+                        dx < 0 ? new Edge(xEdge, y0, xEdge, y1, u, v0, u, v1, -1, 0)
+                                : new Edge(xEdge, y1, xEdge, y0, u, v1, u, v0, 1, 0));
             }
         }
     }

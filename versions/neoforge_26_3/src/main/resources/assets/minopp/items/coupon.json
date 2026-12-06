@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
+    "type": "minopp:flat_icon",
     "model": "minopp:item/coupon"
   }
 }

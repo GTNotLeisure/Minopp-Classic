@@ -5,9 +5,11 @@ import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
 
 public record GameData(CompoundTag tag) {
+    private static final int ANY_NUMBER = 99;
 
     public GameData() {
         this(new CompoundTag());
@@ -22,7 +24,7 @@ public record GameData(CompoundTag tag) {
     }
 
     public boolean contains(String key, int type) {
-        return typeOf(key) == type;
+        return type == ANY_NUMBER ? tag.get(key) instanceof NumericTag : typeOf(key) == type;
     }
 
     public int typeOf(String key) {
@@ -56,19 +58,19 @@ public record GameData(CompoundTag tag) {
     }
 
     public int getInt(String key) {
-        return TagValues.number(tag.get(key)).intValue();
+        return TagValues.getInt(tag.get(key));
     }
 
     public long getLong(String key) {
-        return TagValues.number(tag.get(key)).longValue();
+        return TagValues.getLong(tag.get(key));
     }
 
     public float getFloat(String key) {
-        return TagValues.number(tag.get(key)).floatValue();
+        return TagValues.getFloat(tag.get(key));
     }
 
     public byte getByte(String key) {
-        return TagValues.number(tag.get(key)).byteValue();
+        return TagValues.getByte(tag.get(key));
     }
 
     public void putInt(String key, int value) {

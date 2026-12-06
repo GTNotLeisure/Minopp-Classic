@@ -9,8 +9,12 @@ base {
 
 sourceSets.main.java.srcDir('../../core/src/main/java')
 sourceSets.main.java.srcDir('../../shared/src/main/java')
+sourceSets.main.java.srcDir('../shared/src/main/java')
 sourceSets.main.java.srcDir('../common/src/main/java')
-if (minecraft_version != '26.3') sourceSets.main.java.srcDir('../buffered/src/main/java')
+if (minecraft_version != '26.3') {
+    sourceSets.main.java.srcDir('../buffered/src/main/java')
+    sourceSets.main.resources.srcDir('../buffered/src/main/resources')
+}
 sourceSets.main.resources.srcDir('../common/src/main/resources')
 apply from: '../card-models.gradle'
 
@@ -35,6 +39,7 @@ def generateLanguage = tasks.register('generateModernLanguage') {
                 }
             }
             def name = source.name.toLowerCase(Locale.ROOT).replace('.lang', '.json')
+            if (minecraft_version == '26.3') messages['key.category.minopp.controls'] = messages['key.categories.minopp']
             new File(output, name).setText(JsonOutput.prettyPrint(JsonOutput.toJson(messages)), 'UTF-8')
         }
     }
@@ -46,7 +51,8 @@ tasks.named('processResources', ProcessResources) {
     filteringCharset = 'UTF-8'
     from(classicAssets) {
         into 'assets/minopp'
-        include 'blockstates/**', 'models/block/**', 'sounds.json', 'sounds/**'
+        include 'blockstates/**', 'models/block/**', 'sounds.json', 'sounds/**', 'themes.json', 'textures/fx/**'
+        exclude 'blockstates/mino_table.json'
         filesMatching('models/block/*.json') {
             filter { line ->
                 line.replace('minecraft:blocks/planks_spruce', 'minecraft:block/spruce_planks')
@@ -57,6 +63,11 @@ tasks.named('processResources', ProcessResources) {
     }
     from(new File(classicAssets, 'textures/blocks')) { into 'assets/minopp/textures/block' }
     from(new File(classicAssets, 'textures/items')) { into 'assets/minopp/textures/item' }
+    from(new File(classicAssets, 'textures/gui')) {
+        into 'assets/minopp/textures/gui'
+        eachFile { resource -> resource.path = resource.path.toLowerCase(Locale.ROOT) }
+    }
+    from(new File(classicAssets, 'textures/cards')) { into 'assets/minopp/textures/cards' }
 }
 
 java.withSourcesJar()

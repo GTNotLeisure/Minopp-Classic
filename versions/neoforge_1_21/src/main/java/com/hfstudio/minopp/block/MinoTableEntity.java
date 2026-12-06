@@ -2,6 +2,7 @@ package com.hfstudio.minopp.block;
 
 import java.util.List;
 
+
 import com.hfstudio.minopp.block.TableLobby.Seat;
 
 import com.mojang.serialization.Codec;
@@ -36,6 +37,8 @@ public class MinoTableEntity extends TableEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("topModel")) {
             readView(tag.getInt("topModel"), tag.getInt("deckLayers"));
+            readSummary(tag.getCompound("summary"));
+            readIdleView(tag.getCompound("idle"));
             return;
         }
         lobby.restore(tag.contains("seats") ? SEATS.parse(NbtOps.INSTANCE, tag.get("seats")).result().orElse(List.of()) : List.of());

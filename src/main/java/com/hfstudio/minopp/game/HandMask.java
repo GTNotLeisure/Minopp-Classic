@@ -1,7 +1,9 @@
 package com.hfstudio.minopp.game;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -14,6 +16,8 @@ public class HandMask {
     private HandMask() {}
 
     public static final String HIDDEN_TYPE = "hidden";
+
+    public static final int HIDDEN_HAND_SIZE = 24;
 
     private static final NBTTagCompound HIDDEN_FACE = new CardFace(HIDDEN_TYPE, CardColor.WILD, -1).toTag();
 
@@ -93,6 +97,9 @@ public class HandMask {
                 && NbtUtil.hasUUID(data, "target"))
                 shown.merge(NbtUtil.getUUID(data, "target"), decision.getLong("deadline"), Math::max);
         }
+        Set<String> hiddenHolders = new HashSet<>();
+        NBTTagList hidden = game.getTagList("hiddenCounts", 8);
+        for (int i = 0; i < hidden.tagCount(); i++) hiddenHolders.add(hidden.getStringTagAt(i));
         int placeholder = -2;
         int current = game.getInteger("currentPlayer");
         if (viewer == null || current < 0 || current >= players.tagCount()
@@ -107,6 +114,19 @@ public class HandMask {
                     : 0;
             player.setLong("handVisibleFor", until == Long.MAX_VALUE ? Long.MAX_VALUE : Math.max(0, until - now));
             if (own) continue;
+            if (holder != null && !player.getBoolean("eliminated") && hiddenHolders.contains(holder.toString()) && until <= now) {
+                NBTTagList obscured = new NBTTagList();
+                for (int j = 0; j < HIDDEN_HAND_SIZE; j++) {
+                    NBTTagCompound card = new NBTTagCompound();
+                    card.setTag("l", HIDDEN_FACE.copy());
+                    card.setTag("d", HIDDEN_FACE.copy());
+                    card.setInteger("u", placeholder--);
+                    obscured.appendTag(card);
+                }
+                player.setTag("hand", obscured);
+                continue;
+            }
+
             NBTTagList hand = player.getTagList("hand", 10);
             for (int j = 0; j < hand.tagCount(); j++) {
                 NBTTagCompound card = hand.getCompoundTagAt(j);

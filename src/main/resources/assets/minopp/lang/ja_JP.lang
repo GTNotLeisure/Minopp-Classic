@@ -638,6 +638,8 @@ gui.minopp.wild_selection.title=色を選んでください
 
 # Game HUD and settlement
 gui.minopp.play.balloon_active=タイム風船が時を刻んでいます……
+gui.minopp.play.balloon_self=タイム風船はあなたが持っています！
+gui.minopp.play.balloon_holder=タイム風船：%1$s。
 gui.minopp.play.chain=同じ数字のカードを続けて出すか、パスしてください。
 gui.minopp.play.cursor.dead_man=（あなたの番）
 gui.minopp.play.cursor.flex=<§eフレックス！§r>

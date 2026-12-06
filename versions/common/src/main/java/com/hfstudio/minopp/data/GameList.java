@@ -11,11 +11,14 @@ public record GameList(ListTag tag) {
     }
 
     public GameData compound(int index) {
+        if (index < 0 || index >= tag.size()) return new GameData();
         return tag.get(index) instanceof CompoundTag value ? new GameData(value) : new GameData();
     }
 
     public String string(int index) {
-        return TagValues.string(tag.get(index));
+        if (index < 0 || index >= tag.size()) return "";
+        var value = tag.get(index);
+        return value instanceof StringTag ? TagValues.string(value) : value.toString();
     }
 
     public int size() {

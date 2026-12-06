@@ -56,11 +56,16 @@ def generateCardModels = tasks.register('generateCardModels') {
         lookup.append("baseCount=").append(baseCount).append('\n')
         def fallback = 'minopp:item/hand_cards'
         if (modernItemFormat) {
-            writeJson('items/hand_cards.json', [model: [type    : 'minecraft:range_dispatch',
-                                                        property: 'minecraft:custom_model_data', index: 0, entries: models,
-                                                        fallback: [type: 'minecraft:model', model: fallback]]])
+            def preview = [type   : 'minecraft:range_dispatch', property: 'minecraft:custom_model_data', index: 0,
+                           entries: models, fallback: [type: 'minopp:flat_icon', model: fallback]]
+            def fan = { left -> [type: 'minecraft:special', base: fallback, model: [type: 'minopp:hand_fan', left: left]] }
+            writeJson('items/hand_cards.json', [model: [type: 'minecraft:select', property: 'minecraft:display_context',
+                                                        cases: [[when: 'thirdperson_righthand', model: fan(false)],
+                                                                [when: 'thirdperson_lefthand', model: fan(true)]], fallback: preview]])
         }
-        def hand = [parent: 'minecraft:item/generated', textures: [layer0: 'minopp:item/hand_cards']]
+        def neutral = [rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1]]
+        def hand = [parent : 'minopp:item/classic_icon', textures: [layer0: 'minopp:item/hand_cards'],
+                    display: [thirdperson_righthand: neutral, thirdperson_lefthand: neutral]]
         if (!modernItemFormat) hand.overrides = models
         writeJson('models/item/hand_cards.json', hand)
         new File(directory, 'minopp-card-models.properties').setText(lookup.toString(), 'UTF-8')

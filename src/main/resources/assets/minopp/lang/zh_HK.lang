@@ -638,6 +638,8 @@ gui.minopp.wild_selection.title=選擇顏色
 
 # Game HUD and settlement
 gui.minopp.play.balloon_active=定時氣球正在倒計時……
+gui.minopp.play.balloon_self=定時氣球喺你身上！
+gui.minopp.play.balloon_holder=定時氣球喺 %1$s 身上。
 gui.minopp.play.chain=可以繼續打出相同數字的牌，或者過牌。
 gui.minopp.play.cursor.dead_man=(輪到您)
 gui.minopp.play.cursor.flex=<§e彈性！§r>

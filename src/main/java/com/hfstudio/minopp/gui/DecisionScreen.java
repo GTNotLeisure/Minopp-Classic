@@ -145,7 +145,7 @@ public class DecisionScreen extends GuiScreen {
                     for (CardPlayer p : game.activePlayers()) {
                         if (p.equals(self)) continue;
                         others.add(p);
-                        sizes.add(p.hand.size());
+                        sizes.add(game.hiddenCounts.contains(p.uuid) ? -1 : p.hand.size());
                     }
                 }
                 int page = picker == null ? 0 : picker.page();

@@ -48,9 +48,9 @@ public enum CardColor {
     public static final List<CardColor> LIGHT = List.of(RED, YELLOW, GREEN, BLUE);
     public static final List<CardColor> DARK = List.of(PINK, TEAL, ORANGE, PURPLE);
     public static final List<CardColor> INFINITY_LIGHT = List
-        .of(RED, YELLOW, GREEN, BLUE, TOPAZ, AQUAMARINE, RUBY, FLUORITE);
+            .of(RED, YELLOW, GREEN, BLUE, TOPAZ, AQUAMARINE, RUBY, FLUORITE);
     public static final List<CardColor> INFINITY_DARK = List
-        .of(PINK, TEAL, ORANGE, PURPLE, COPPER, LAPIS, PERIDOT, QUARTZ);
+            .of(PINK, TEAL, ORANGE, PURPLE, COPPER, LAPIS, PERIDOT, QUARTZ);
 
     public static List<CardColor> forSide(boolean dark) {
         return dark ? DARK : LIGHT;

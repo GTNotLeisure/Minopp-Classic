@@ -11,6 +11,7 @@ import java.util.Properties;
 import com.hfstudio.minopp.game.CardFace;
 import com.hfstudio.minopp.game.CardType;
 import com.hfstudio.minopp.Mino;
+import com.hfstudio.minopp.data.StackData;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -31,7 +32,9 @@ public class CardModels {
     }
 
     public static ItemStack face(CardFace face) {
-        return stack(modelId(face));
+        ItemStack stack = stack(modelId(face));
+        StackData.put(stack, "face", face.toTag().tag());
+        return stack;
     }
 
     public static int modelId(CardFace face) {

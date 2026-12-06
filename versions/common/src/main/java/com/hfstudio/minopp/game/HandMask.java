@@ -1,7 +1,9 @@
 package com.hfstudio.minopp.game;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.hfstudio.minopp.data.GameData;
@@ -14,6 +16,8 @@ public class HandMask {
     }
 
     public static final String HIDDEN_TYPE = "hidden";
+
+    public static final int HIDDEN_HAND_SIZE = 24;
 
     private static final GameData HIDDEN_FACE = new CardFace(HIDDEN_TYPE, CardColor.WILD, -1).toTag();
 
@@ -44,6 +48,7 @@ public class HandMask {
         if (!copy.contains("game", 10)) return copy;
         GameData game = copy.compound("game");
         game.remove("challengeableHadColor");
+        game.remove("suspendedDraw");
         long now = System.currentTimeMillis();
         boolean darkSide = game.getBoolean("darkSide");
         GameList players = game.list("players", 10);
@@ -80,6 +85,11 @@ public class HandMask {
         GameList decisions = game.list("decisions", 10);
         for (int i = 0; i < decisions.size(); i++) {
             GameData decision = decisions.compound(i);
+            if (viewer == null || !viewer.equals(NbtUtil.getUUID(decision, "player"))) {
+                decision.remove("data");
+                if (decision.getInt("answer") >= 0) decision.putInt("answer", 0);
+                continue;
+            }
             GameData data = decision.compound("data");
             if (CardDecisions.SWAP.equals(decision.getString("typeId")) && viewer != null
                     && NbtUtil.hasUUID(decision, "player")
@@ -88,6 +98,13 @@ public class HandMask {
                     && NbtUtil.hasUUID(data, "target"))
                 shown.merge(NbtUtil.getUUID(data, "target"), decision.getLong("deadline"), Math::max);
         }
+        Set<String> hiddenHolders = new HashSet<>();
+        GameList hidden = game.list("hiddenCounts", 8);
+        for (int i = 0; i < hidden.size(); i++) hiddenHolders.add(hidden.string(i));
+        int placeholder = -2;
+        int current = game.getInt("currentPlayer");
+        if (viewer == null || current < 0 || current >= players.size()
+                || !viewer.equals(NbtUtil.getUUID(players.compound(current), "uuid"))) game.putInt("drawnCard", -1);
         for (int i = 0; i < players.size(); i++) {
             GameData player = players.compound(i);
             UUID holder = NbtUtil.hasUUID(player, "uuid") ? NbtUtil.getUUID(player, "uuid") : null;
@@ -98,13 +115,31 @@ public class HandMask {
                     : 0;
             player.putLong("handVisibleFor", until == Long.MAX_VALUE ? Long.MAX_VALUE : Math.max(0, until - now));
             if (own) continue;
+            if (holder != null && !player.getBoolean("eliminated") && hiddenHolders.contains(holder.toString()) && until <= now) {
+                GameList obscured = new GameList();
+                for (int j = 0; j < HIDDEN_HAND_SIZE; j++) {
+                    GameData card = new GameData();
+                    card.put("l", HIDDEN_FACE.copy());
+                    card.put("d", HIDDEN_FACE.copy());
+                    card.putInt("u", placeholder--);
+                    obscured.add(card);
+                }
+                player.put("hand", obscured);
+                continue;
+            }
+
             GameList hand = player.list("hand", 10);
-            for (int j = 0; j < hand.size(); j++)
-                maskCard(hand.compound(j), darkSide, showBacks, until <= now);
+            for (int j = 0; j < hand.size(); j++) {
+                GameData card = hand.compound(j);
+                maskCard(card, darkSide, showBacks, until <= now);
+                if (until <= now) card.putInt("u", placeholder--);
+            }
         }
         GameList deck = game.list("deck", 10);
-        for (int i = 0; i < deck.size(); i++)
+        for (int i = 0; i < deck.size(); i++) {
             maskCard(deck.compound(i), darkSide, showBacks && i == deck.size() - 1, true);
+            deck.compound(i).putInt("u", placeholder--);
+        }
         game.remove("peekUntil");
         game.remove("shownUntil");
         game.remove("targetedPeeks");

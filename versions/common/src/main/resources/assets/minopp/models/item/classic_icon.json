@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:item/generated",
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0.0875
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        1.2820512,
+        0.679487175
+      ],
+      "scale": [
+        1.025641,
+        1.025641,
+        1.025641
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -85,
+        25
+      ],
+      "translation": [
+        -0.12180187,
+        3.6614894,
+        2.04991227
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -85,
+        25
+      ],
+      "translation": [
+        -0.12180187,
+        3.6614894,
+        2.04991227
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        15.49924988,
+        -11.34681083,
+        14.95513748
+      ],
+      "translation": [
+        -1.62963896,
+        2.73324083,
+        1.54924835
+      ],
+      "scale": [
+        0.5625,
+        0.5625,
+        0.5625
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        15.49924988,
+        -11.34681083,
+        14.95513748
+      ],
+      "translation": [
+        -1.62963896,
+        2.73324083,
+        1.54924835
+      ],
+      "scale": [
+        0.5625,
+        0.5625,
+        0.5625
+      ]
+    }
+  }
+}

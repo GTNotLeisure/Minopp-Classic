@@ -44,18 +44,18 @@ public class ActionReport {
         return builder(null, null);
     }
 
-    public ActionReport state(MutableComponent message) {
+    public ActionReport state(Component message) {
         this.state = new ActionMessage(ActionMessage.Type.STATE, message);
         return this;
     }
 
-    public ActionReport fail(MutableComponent message) {
+    public ActionReport fail(Component message) {
         this.isFail = true;
         this.messages.add(new ActionMessage(ActionMessage.Type.FAIL, message));
         return this;
     }
 
-    public ActionReport messageAll(MutableComponent message) {
+    public ActionReport messageAll(Component message) {
         this.messages.add(new ActionMessage(ActionMessage.Type.MESSAGE_ALL, message));
         return this;
     }
@@ -176,7 +176,7 @@ public class ActionReport {
         return state(result);
     }
 
-    public ActionReport panic(MutableComponent message) {
+    public ActionReport panic(Component message) {
         shouldDestroyGame = true;
         return state(message);
     }

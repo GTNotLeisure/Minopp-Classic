@@ -120,7 +120,7 @@ public class SoundBank {
             "fireworks.blast",
             "fireworks.largeBlast",
             "random.explode");
-        registerSlot("fuse", "effects", "random.fuse", "random.fuse");
+        registerSlot("fuse", "effects", "game.tnt.primed", "random.fuse");
         registerSlot("pop", "effects", "random.pop", "random.pop");
         registerSlot("click", "effects", "random.click", "random.click");
         registerSlot("jingle", "effects", "note.pling", "note.pling", "note.harp", "note.hat");

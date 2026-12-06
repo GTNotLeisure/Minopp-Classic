@@ -81,6 +81,7 @@ public class TableFx {
         boolean dark, anti;
         UUID balloon;
         int balloonSeat = -1;
+        Vec3d balloonPosition;
         float ringAngle, ringSpeed = 1f;
         long lastFrame = System.currentTimeMillis();
         final List<Fx> fx = new ArrayList<>();
@@ -199,9 +200,10 @@ public class TableFx {
                     s.balloonSeat = seat;
                     boolean busy = false;
                     for (Fx f : s.fx) busy |= now >= f.start && f.kind != Kind.SHOCK && f.kind != Kind.SKIP;
+                    double gap = PlayerDecorations.balloonHeadGap(game.currentPlayer().uuid.equals(game.balloonHolder));
                     Vec3d seatPos = table.getSeatLocalPos(seat);
                     double bx = seatPos.x + (seatPos.x - 1.5) * 0.15, bz = seatPos.z + (seatPos.z - 1.5) * 0.15,
-                        by = seatPos.y + 2.15;
+                        by = seatPos.y + 1.6 + gap;
                     Entity holder = holderEntity(game.balloonHolder);
                     if (holder != null
                         && holder.getDistanceSq(table.xCoord + 1.5, table.yCoord, table.zCoord + 1.5) < 64) {
@@ -210,10 +212,11 @@ public class TableFx {
                         by = holder.prevPosY + (holder.posY - holder.prevPosY) * partialTick
                             - holder.yOffset
                             + holder.height
-                            + 0.55
+                            + gap
                             - table.yCoord;
                     }
-                    balloon(table, new Vec3d(bx, by, bz), game.balloonFuse, now, busy);
+                    s.balloonPosition = new Vec3d(bx, by, bz);
+                    balloon(table, s.balloonPosition, game.balloonFuse, now, busy);
                 }
             }
 
@@ -371,8 +374,7 @@ public class TableFx {
             s.fx.add(new Fx(Kind.FLIP, now, 1400, 1.5, PILE_Y, 1.5, 0, new Object[] { faces, theme, game.darkSide }));
         }
         if (!first && s.balloon != null && game.balloonHolder == null && s.balloonSeat >= 0) {
-            Vec3d p = table.getSeatLocalPos(s.balloonSeat);
-            Vec3d at = new Vec3d(p.x + (p.x - 1.5) * 0.15, p.y + 2.15, p.z + (p.z - 1.5) * 0.15);
+            Vec3d at = s.balloonPosition;
             if (enabled) s.fx.add(new Fx(Kind.POP, now, 900, at.x, at.y, at.z, 0xE83030, now));
             particles(table, "largeexplode", at.x, at.y, at.z, 1, 0);
         }

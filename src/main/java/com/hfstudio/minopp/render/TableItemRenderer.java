@@ -66,6 +66,13 @@ public class TableItemRenderer implements IItemRenderer {
     private static void renderModel(ItemRenderType type) {
         if (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
             GL11.glTranslatef(0.5f, 0.5f, 0.5f);
+            // Match the native held-item transforms in the arm coordinate frame.
+            if (type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+                GL11.glTranslatef(0.22598557f, -0.12908900f, -0.18761817f);
+            } else {
+                GL11.glTranslatef(0.33971226f, -0.21390194f, -0.44609367f);
+                GL11.glRotatef(10, 0, 0, 1);
+            }
         }
         if (type == ItemRenderType.INVENTORY) GL11.glScalef(1.15f, 1.15f, 1.15f);
         GL11.glDisable(GL11.GL_CULL_FACE);

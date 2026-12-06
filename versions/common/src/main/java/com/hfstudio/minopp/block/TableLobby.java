@@ -41,18 +41,13 @@ public class TableLobby {
 
     public int join(UUID player, String name, Vec3 position, BlockPos origin, int capacity) {
         int existing = indexOf(player);
-        double angle = Math.atan2(position.x - origin.getX() - 1.5, origin.getZ() + 1.5 - position.z);
-        int preferred = Math.floorMod((int) Math.round(angle * capacity / (2 * Math.PI)), capacity);
-        for (int step = 0; step < capacity; step++) {
-            int distance = (step + 1) / 2;
-            int index = Math.floorMod(preferred + (step % 2 == 0 ? -distance : distance), capacity);
-            if (seats[index] != null && index != existing) continue;
-            int team = existing >= 0 ? seats[existing].team() : -1;
-            if (existing >= 0) seats[existing] = null;
-            seats[index] = new Seat(index, player, name, false, team);
-            return index;
-        }
-        return -1;
+        int index = SeatPlacement.choose(position.x - origin.getX() - 1.5, position.z - origin.getZ() - 1.5,
+                capacity, candidate -> seats[candidate] == null || candidate == existing);
+        if (index < 0) return -1;
+        int team = existing >= 0 ? seats[existing].team() : -1;
+        if (existing >= 0) seats[existing] = null;
+        seats[index] = new Seat(index, player, name, false, team);
+        return index;
     }
 
     public int freeSeat(int capacity) {
@@ -70,7 +65,25 @@ public class TableLobby {
     }
 
     public void nextTeam(Seat seat, int count) {
-        seats[seat.index()] = new Seat(seat.index(), seat.player(), seat.name(), seat.bot(), (seat.team() + 1) % count);
+        setTeam(seat, Math.floorMod(seat.team() + 1, count));
+    }
+
+    public void setTeam(Seat seat, int team) {
+        seats[seat.index()] = new Seat(seat.index(), seat.player(), seat.name(), seat.bot(), team);
+    }
+
+    public void setBot(UUID player, boolean bot) {
+        int index = indexOf(player);
+        if (index < 0) return;
+        Seat previous = seats[index];
+        seats[index] = new Seat(index, previous.player(), previous.name(), bot, previous.team());
+    }
+
+    public void rename(UUID player, String name) {
+        int index = indexOf(player);
+        if (index < 0) return;
+        Seat previous = seats[index];
+        seats[index] = new Seat(index, previous.player(), name, previous.bot(), previous.team());
     }
 
     public boolean leave(UUID player) {

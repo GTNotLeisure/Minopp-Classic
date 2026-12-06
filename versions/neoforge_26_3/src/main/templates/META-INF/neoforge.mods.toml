@@ -1,10 +1,13 @@
 license = "GPL-3.0-only"
 
+[[mixins]]
+config = "minopp.mixins.json"
+
 [[mods]]
 modId = "minopp"
 version = "${mod_version}"
 displayName = "Mino++: Classic"
-logoFile = "minopp.png"
+iconFile = "minopp.png"
 authors = "ABKQPO, Zbx1425, MalayP, DtHnAme, VengeancePC"
 description = "Development port of Mino++: Classic. Includes the shared rules library."
 

@@ -18,10 +18,15 @@ public class TableItem extends ItemBlock {
     @Override
     public boolean placeBlockAt(ItemStack stack, EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                 float x, float y, float z, IBlockState state) {
+        EnumFacing facing = player.getHorizontalFacing();
+        BlockPos origin = pos.add(facing.getXOffset() - 1, 0, facing.getZOffset() - 1);
         for (TableBlock.Part part : TableBlock.Part.values()) {
-            BlockPos other = part.position(pos);
-            if (!player.canPlayerEdit(other, side, stack) || !world.isBlockModifiable(player, other)) return false;
+            BlockPos other = part.position(origin);
+            if (!world.isBlockLoaded(other) || !world.getWorldBorder().contains(other)
+                    || !world.getBlockState(other).getBlock().isReplaceable(world, other)
+                    || !player.canPlayerEdit(other, side, stack) || !world.isBlockModifiable(player, other))
+                return false;
         }
-        return super.placeBlockAt(stack, player, world, pos, side, x, y, z, state);
+        return super.placeBlockAt(stack, player, world, origin, side, x, y, z, state);
     }
 }

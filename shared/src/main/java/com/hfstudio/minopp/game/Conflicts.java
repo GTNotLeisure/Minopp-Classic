@@ -11,7 +11,8 @@ import com.hfstudio.minopp.game.GameRules.Rule;
 
 public class Conflicts {
 
-    private Conflicts() {}
+    private Conflicts() {
+    }
 
     private static final ConflictGraph GRAPH = ConflictGraph.standard();
 

@@ -10,7 +10,8 @@ import java.util.Objects;
 
 public class GameRules {
 
-    private GameRules() {}
+    private GameRules() {
+    }
 
     public enum Category {
         BASIC,
@@ -26,9 +27,9 @@ public class GameRules {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(category, "category");
             if (id.isBlank() || min > max
-                || defaultValue < min
-                || defaultValue > max
-                || bool && (min != 0 || max != 1)) {
+                    || defaultValue < min
+                    || defaultValue > max
+                    || bool && (min != 0 || max != 1)) {
                 throw new IllegalArgumentException("Invalid rule: " + id);
             }
         }
@@ -79,7 +80,7 @@ public class GameRules {
     public static String choice(String id, Category category, int def, String... valueLangKeys) {
         List<String> labels = List.of(valueLangKeys);
         if (labels.isEmpty() || labels.stream()
-            .anyMatch(String::isBlank)) throw new IllegalArgumentException("Choice labels cannot be empty");
+                .anyMatch(String::isBlank)) throw new IllegalArgumentException("Choice labels cannot be empty");
         integer(id, category, def, 0, labels.size() - 1);
         VALUE_LABELS.put(id, labels);
         int[] values = new int[labels.size()];
@@ -143,12 +144,12 @@ public class GameRules {
     public static final String MAX_PLAYERS = integer("maxPlayers", Category.TABLE, 4, 2, 20);
     public static final String INITIAL_HAND = integer("initialHand", Category.TABLE, 7, 1, 15);
     public static final String BOT_DIFFICULTY = choice(
-        "botDifficulty",
-        Category.TABLE,
-        1,
-        "gui.minopp.rule.botDifficulty.low",
-        "gui.minopp.rule.botDifficulty.medium",
-        "gui.minopp.rule.botDifficulty.high");
+            "botDifficulty",
+            Category.TABLE,
+            1,
+            "gui.minopp.rule.botDifficulty.low",
+            "gui.minopp.rule.botDifficulty.medium",
+            "gui.minopp.rule.botDifficulty.high");
     public static final String DECK_COPIES = integer("deckCopies", Category.TABLE, 0, 0, 8);
     public static final String JUMP_IN_SECONDS = integer("jumpInSeconds", Category.TABLE, 5, 1, 15);
     public static final String TURN_TIME_LIMIT = zeroOrInteger("turnTimeLimit", Category.TABLE, 0, 5, 99999);

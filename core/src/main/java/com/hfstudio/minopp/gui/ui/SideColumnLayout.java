@@ -11,13 +11,13 @@ public record SideColumnLayout(int boundary, int left, int width, int top, int b
         int boundary = boundary(screenWidth, fraction);
         int margin = Math.max(2, Math.round(boundary * 0.05f));
         return new SideColumnLayout(
-            boundary,
-            margin,
-            Math.max(1, boundary - margin * 2),
-            Math.round(screenHeight * 0.025f),
-            Math.round(screenHeight * 0.975f),
-            Math.max(fontHeight + 7, Math.round(screenHeight * 0.05f)),
-            Math.max(2, Math.round(screenHeight * 0.0125f)));
+                boundary,
+                margin,
+                Math.max(1, boundary - margin * 2),
+                Math.round(screenHeight * 0.025f),
+                Math.round(screenHeight * 0.975f),
+                Math.max(fontHeight + 7, Math.round(screenHeight * 0.05f)),
+                Math.max(2, Math.round(screenHeight * 0.0125f)));
     }
 
     public int centerX() {

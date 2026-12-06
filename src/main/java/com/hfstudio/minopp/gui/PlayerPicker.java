@@ -195,6 +195,10 @@ public class PlayerPicker {
             GuiDraw.drawCenteredString(font, name, 0, 0, 0xFFCCCCCC);
             GL11.glPopMatrix();
             int hand = start + i < handSizes.size() ? handSizes.get(start + i) : 0;
+            if (hand < 0) {
+                GuiDraw.drawCenteredString(font, "?", x + TILE_W / 2, y + HEAD + 18, 0xFF888888);
+                continue;
+            }
             int pips = Math.min(hand, 8);
             for (int k = 0; k < pips; k++) {
                 int px = x + 6 + (k % 4) * 10, py = y + HEAD + 18 + (k / 4) * 9;

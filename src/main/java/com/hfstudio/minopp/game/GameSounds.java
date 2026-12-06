@@ -82,7 +82,7 @@ public class GameSounds {
         } else if (id.equals("wild_surprise")) {
             for (int i = 0; i < 3; i++) report.sound(mc("note.pling"), 80 + i * 110, 0.6f, 1f + i * 0.25f);
         } else if (id.equals("wild_booby_trap")) {
-            report.sound(mc("random.fuse"), 100, 0.6f, 1.0f);
+            report.sound(mc("game.tnt.primed"), 100, 0.6f, 1.0f);
         } else if (id.equals("wild_hurry_up")) {
             for (int i = 0; i < 4; i++) report.sound(mc("note.hat"), 80 + i * 150, 0.8f, 1.6f);
         } else if (id.equals("wild_shield")) {
@@ -123,7 +123,7 @@ public class GameSounds {
         } else if (id.equals("wild_color_roulette") || id.equals("wild_draw_color")) {
             for (int i = 0; i < 4; i++) report.sound(mc("random.click"), 100 + i * 90, 0.5f, 1.6f - i * 0.1f);
         } else if (id.equals("wild_time_balloon")) {
-            report.sound(mc("random.fuse"), 100, 0.5f, 1.4f);
+            report.sound(mc("game.tnt.primed"), 100, 0.5f, 1.4f);
         } else if (id.equals("wild_dance_floor")) {
             report.sound(mc("note.harp"), 80, 0.8f, 1.0f);
             report.sound(mc("note.harp"), 200, 0.8f, 1.26f);

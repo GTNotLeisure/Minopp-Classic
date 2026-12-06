@@ -2,6 +2,9 @@ modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "GPL-3.0-only"
 
+[[mixins]]
+config = "minopp.mixins.json"
+
 [[mods]]
 modId = "minopp"
 version = "${mod_version}"

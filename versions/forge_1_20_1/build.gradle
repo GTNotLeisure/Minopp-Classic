@@ -14,6 +14,8 @@ minecraft {
     runs {
         configureEach {
             workingDirectory project.file('run')
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath
             mods { minopp { source sourceSets.main } }
         }
         client {}
@@ -34,3 +36,4 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar') { finalizedBy 'reobfJar' }
+tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach { dependsOn 'createSrgToMcp' }

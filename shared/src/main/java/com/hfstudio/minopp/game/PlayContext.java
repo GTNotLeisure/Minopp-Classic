@@ -14,7 +14,7 @@ public class PlayContext {
     public final ActionReport report;
 
     public PlayContext(CardGame game, CardPlayer player, Card card, CardFace face, PlayChoices choices,
-        ActionReport report) {
+                       ActionReport report) {
         this.game = game;
         this.player = player;
         this.card = card;

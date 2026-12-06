@@ -83,64 +83,19 @@ public class UiDraw {
         t.addVertex(x2, y2, 0);
     }
 
-    // Cache common UI radii; larger corners are computed without retaining extra geometry.
-    private static final int[][] CORNER_INSETS = new int[65][];
-
-    private static int[] cornerInsets(int radius) {
-        if (radius >= CORNER_INSETS.length) return null;
-        if (CORNER_INSETS[radius] != null) return CORNER_INSETS[radius];
-        int[] insets = new int[radius];
-        for (int i = 0; i < radius; i++) insets[i] = cornerInset(radius, i);
-        CORNER_INSETS[radius] = insets;
-        return insets;
-    }
-
-    private static int cornerInset(int radius, int row) {
-        double dy = radius - row - 0.5;
-        return (int) Math.round(radius - Math.sqrt(radius * radius - dy * dy));
-    }
-
     public static void roundRect(int x1, int y1, int x2, int y2, int r, int top, int bottom) {
-        r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
-        if (r == 0) {
-            gradient(x1, y1, x2, y2, top, bottom);
-            return;
-        }
-        int h = y2 - y1;
-        int[] insets = cornerInsets(r);
-        beginGradient();
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        for (int i = 0; i < r; i++) {
-            int inset = insets == null ? cornerInset(r, i) : insets[i];
-            float t0 = i / (float) h, t1 = (i + 1f) / h;
-            gradientQuad(
-                tessellator,
-                x1 + inset,
-                y1 + i,
-                x2 - inset,
-                y1 + i + 1,
-                lerpColor(top, bottom, t0),
-                lerpColor(top, bottom, t1));
-            float b0 = (h - i - 1f) / h, b1 = (h - i) / (float) h;
-            gradientQuad(
-                tessellator,
-                x1 + inset,
-                y2 - i - 1,
-                x2 - inset,
-                y2 - i,
-                lerpColor(top, bottom, b0),
-                lerpColor(top, bottom, b1));
-        }
-        gradientQuad(
-            tessellator,
-            x1,
-            y1 + r,
-            x2,
-            y2 - r,
-            lerpColor(top, bottom, r / (float) h),
-            lerpColor(top, bottom, (h - r) / (float) h));
-        tessellator.draw();
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        GL11.glShadeModel(GL11.GL_SMOOTH);
+        Tessellator t = Tessellator.instance;
+        t.startDrawingQuads();
+        RoundedRect.draw((x, y, color) -> {
+            t.setColorRGBA_I(color & 0xFFFFFF, color >>> 24);
+            t.addVertex(x, y, 0);
+        }, x1, y1, x2, y2, r, top, bottom);
+        t.draw();
         endGradient();
     }
 
@@ -317,9 +272,13 @@ public class UiDraw {
     }
 
     public static void icon(String id, float x, float y, float size) {
+        texture(iconTexture(id, size), x, y, size, size);
+    }
+
+    public static ResourceLocation iconTexture(String id, float size) {
         int colon = id.indexOf(':');
-        String name = colon < 0 ? "icon_" + id : id.substring(0, colon + 1) + "icon_" + id.substring(colon + 1);
-        image(name + (size <= 24 ? "_s" : ""), x, y, size, size);
+        String name = id.substring(0, colon + 1) + "icon_" + id.substring(colon + 1);
+        return ui(name + (size <= 24 ? "_s" : ""));
     }
 
     private static final long SEED = 1425;

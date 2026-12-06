@@ -51,7 +51,8 @@ public class CardType {
             return defaultScore;
         }
 
-        default void choose(CardGame game, CardPlayer player, Card card, PlayContext.PlayChoices choices) {}
+        default void choose(CardGame game, CardPlayer player, Card card, PlayContext.PlayChoices choices) {
+        }
     }
 
     public final String id;
@@ -128,7 +129,7 @@ public class CardType {
 
     public boolean sharesSymbol(CardType other) {
         if (matchKey.equals(other.matchKey) || matchAliases.contains(other.matchKey)
-            || other.matchAliases.contains(matchKey)) return true;
+                || other.matchAliases.contains(matchKey)) return true;
         for (String alias : matchAliases) if (other.matchAliases.contains(alias)) return true;
         return false;
     }
@@ -160,7 +161,8 @@ public class CardType {
         private Set<String> matchAliases = Set.of();
         private int sortOrder = 100, drawValue, points = 20;
         private Choice choice = Choice.NONE, flexChoice = Choice.NONE;
-        private Effect effect = ctx -> {};
+        private Effect effect = ctx -> {
+        };
         private Effect flexEffect;
         private Condition condition;
         private Automation automation;
@@ -201,8 +203,9 @@ public class CardType {
         }
 
         public Builder matchAliases(String... aliases) {
-            for (String alias : aliases) if (alias == null || alias.isBlank())
-                throw new IllegalArgumentException("Match aliases cannot be blank");
+            for (String alias : aliases)
+                if (alias == null || alias.isBlank())
+                    throw new IllegalArgumentException("Match aliases cannot be blank");
             this.matchAliases = Set.of(aliases);
             return this;
         }

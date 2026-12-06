@@ -10,7 +10,8 @@ public class DecisionTypes {
 
     private static final Map<String, Definition> REGISTRY = new LinkedHashMap<>();
 
-    private DecisionTypes() {}
+    private DecisionTypes() {
+    }
 
     public enum Continuation {
         ADVANCE_TURN,
@@ -70,11 +71,11 @@ public class DecisionTypes {
         default void answerAutomatically(CardGame game, PendingDecision decision) {
             List<Option> options = options(game, decision);
             if (options.isEmpty() || !answer(
-                game,
-                decision,
-                options.get(0)
-                    .value(),
-                null)) {
+                    game,
+                    decision,
+                    options.get(0)
+                            .value(),
+                    null)) {
                 throw new IllegalStateException("No automatic answer for decision: " + decision.typeId);
             }
         }

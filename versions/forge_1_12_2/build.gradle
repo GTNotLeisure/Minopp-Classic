@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
     id 'xyz.wagyourtail.jvmdowngrader' version '2.0.1'
@@ -25,7 +28,7 @@ tasks.named('compileJava', JavaCompile) {
 }
 
 sourceSets.main.java.srcDirs '../../core/src/main/java', '../../shared/src/main/java'
-apply from: 'classic-mappings.gradle'
+sourceSets.main.java.srcDir '../shared/src/main/java'
 
 java.withSourcesJar()
 tasks.named('sourcesJar') { from('../../LICENSE.txt') }
@@ -51,15 +54,46 @@ for (def run in ['runClient', 'runServer']) {
 tasks.named('downgradeJar') {
     destinationDirectory.set(layout.buildDirectory.dir('intermediates/jars'))
 }
+def legacyTableResources = layout.buildDirectory.dir('generated/resources/legacyTableModel')
+def generateLegacyTableModel = tasks.register('generateLegacyTableModel') {
+    def sourceModel = file('../common/src/main/resources/assets/minopp/models/item/mino_table.json')
+    inputs.file(sourceModel)
+    outputs.dir(legacyTableResources)
+    doLast {
+        def model = new JsonSlurper().parse(sourceModel, 'UTF-8')
+        model.textures.replaceAll { key, value ->
+            def texture = value.contains(':') || value.startsWith('#') ? value : "minecraft:${value}"
+            texture.replace('minecraft:block/spruce_planks', 'minecraft:blocks/planks_spruce')
+                    .replace('minecraft:block/dark_oak_log', 'minecraft:blocks/log_big_oak')
+        }
+        def target = legacyTableResources.get().file('assets/minopp/models/item/mino_table.json').asFile
+        target.parentFile.mkdirs()
+        target.setText(JsonOutput.prettyPrint(JsonOutput.toJson(model)), 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir(generateLegacyTableModel)
+
 tasks.named('processResources') {
+    from('../common/src/main/resources') {
+        include 'assets/minopp/models/item/classic_icon.json'
+    }
     from('../../src/main/resources/minopp.png')
+    from('../common/src/main/resources/assets/minopp') {
+        into 'assets/minopp'
+        include 'blockstates/mino_table.json'
+        filter { line -> line.replace('minopp:block/mino_table_', 'minopp:mino_table_') }
+    }
     inputs.property('modVersion', project.version)
     filteringCharset = 'UTF-8'
     filesMatching(['mcmod.info', 'version.properties']) { expand(modVersion: project.version) }
     from('../../src/main/resources/assets/minopp') {
         into 'assets/minopp'
-        include 'models/**', 'blockstates/**', 'textures/**', 'sounds/**', 'sounds.json', 'lang/**'
+        include 'models/**', 'blockstates/**', 'textures/**', 'sounds/**', 'sounds.json', 'themes.json', 'lang/**'
+        exclude 'blockstates/mino_table.json'
         filesMatching('blockstates/*.json') { filter { it.replace('minopp:block/', 'minopp:') } }
+        filesMatching('models/block/mino_table_edge.json') {
+            filter { it.replace('"particle": "#wood"', '"particle": "minecraft:blocks/planks_spruce"') }
+        }
         eachFile { file -> file.path = file.path.toLowerCase(Locale.ROOT) }
     }
 }

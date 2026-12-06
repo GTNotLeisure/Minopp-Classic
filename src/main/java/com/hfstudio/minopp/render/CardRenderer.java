@@ -1,6 +1,5 @@
 package com.hfstudio.minopp.render;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -11,8 +10,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.hfstudio.minopp.game.Card;
 import com.hfstudio.minopp.game.CardFace;
-import com.hfstudio.minopp.game.CardType;
-import com.hfstudio.minopp.game.CardTypes;
+import com.hfstudio.minopp.gui.ui.CardArtwork;
 import com.hfstudio.minopp.gui.GuiDraw;
 
 import cpw.mods.fml.relauncher.Side;
@@ -27,18 +25,7 @@ public class CardRenderer {
         if (face.isHidden()) return List.of("back");
         List<String> custom = CardRenderRegistry.layers(face);
         if (custom != null) return custom;
-        List<String> layers = new ArrayList<>(4);
-        layers.add("frame_" + face.color.id());
-        if (face.flexColor != null) layers.add("flex_" + face.flexColor.id());
-        CardType type = face.type();
-        if (type.fast) layers.add("fast_overlay");
-        if (type.numbered) {
-            layers.add(symbolLayer(face));
-            if (type == CardTypes.POWER_NUMBER) layers.add("mark_power");
-        } else {
-            layers.add(symbolLayer(face));
-        }
-        return layers;
+        return CardArtwork.layers(face, symbolLayer(face));
     }
 
     private static boolean bind(String theme, String layer) {
@@ -53,11 +40,7 @@ public class CardRenderer {
     public static String symbolLayer(CardFace face) {
         String custom = CardRenderRegistry.symbol(face);
         if (custom != null) return custom;
-        CardType type = face.type();
-        if (type.numbered && !type.customSymbol) return "num_" + Math.max(0, face.number);
-        int colon = type.symbol.indexOf(':');
-        return colon < 0 ? "symbol_" + type.symbol
-            : type.symbol.substring(0, colon + 1) + "symbol_" + type.symbol.substring(colon + 1);
+        return CardArtwork.symbol(face);
     }
 
     public static void drawFace2D(CardFace face, String theme, float x, float y, float w, float h) {

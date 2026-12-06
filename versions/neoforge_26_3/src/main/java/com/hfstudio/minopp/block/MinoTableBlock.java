@@ -3,6 +3,7 @@ package com.hfstudio.minopp.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,8 +25,7 @@ public class MinoTableBlock extends TableBlock {
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        interact(state, level, pos, player);
-        return InteractionResult.SUCCESS;
+        return interact(state, level, pos, player, InteractionHand.MAIN_HAND);
     }
 
     @Override

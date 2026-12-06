@@ -2,7 +2,8 @@ package com.hfstudio.minopp.util;
 
 public class Mth {
 
-    private Mth() {}
+    private Mth() {
+    }
 
     public static int clamp(int v, int min, int max) {
         return v < min ? min : Math.min(v, max);

@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
+    "type": "minopp:table",
     "model": "minopp:item/mino_table"
   }
 }

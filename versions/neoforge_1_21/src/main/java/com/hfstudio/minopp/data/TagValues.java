@@ -20,6 +20,22 @@ public class TagValues {
         return value instanceof NumericTag number ? number.getAsNumber() : 0;
     }
 
+    public static int getInt(Tag value) {
+        return value instanceof NumericTag number ? number.getAsInt() : 0;
+    }
+
+    public static long getLong(Tag value) {
+        return value instanceof NumericTag number ? number.getAsLong() : 0;
+    }
+
+    public static float getFloat(Tag value) {
+        return value instanceof NumericTag number ? number.getAsFloat() : 0;
+    }
+
+    public static byte getByte(Tag value) {
+        return value instanceof NumericTag number ? number.getAsByte() : 0;
+    }
+
     public static Set<String> keys(CompoundTag value) {
         return value.getAllKeys();
     }

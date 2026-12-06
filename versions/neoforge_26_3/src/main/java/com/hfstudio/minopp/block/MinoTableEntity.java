@@ -33,10 +33,18 @@ public class MinoTableEntity extends TableEntity {
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        disposeTable();
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         if (input.getInt("topModel").isPresent()) {
             readView(input.getIntOr("topModel", 0), input.getIntOr("deckLayers", 0));
+            readSummary(input.read("summary", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+            readIdleView(input.read("idle", CompoundTag.CODEC).orElseGet(CompoundTag::new));
             return;
         }
         lobby.restore(input.read("seats", SEATS).orElse(List.of()));

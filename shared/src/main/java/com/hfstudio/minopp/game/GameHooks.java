@@ -13,7 +13,8 @@ public class GameHooks {
     private static final Map<String, Listener> LISTENERS = new LinkedHashMap<>();
     private static volatile Listener[] listeners = new Listener[0];
 
-    private GameHooks() {}
+    private GameHooks() {
+    }
 
     public interface Listener {
 
@@ -24,18 +25,23 @@ public class GameHooks {
             return null;
         }
 
-        default void started(CardGame game, ActionReport report) {}
+        default void started(CardGame game, ActionReport report) {
+        }
 
-        default void played(PlayContext context) {}
+        default void played(PlayContext context) {
+        }
 
-        default void turnStarted(CardGame game, CardPlayer player, ActionReport report) {}
+        default void turnStarted(CardGame game, CardPlayer player, ActionReport report) {
+        }
 
         /**
          * Observes one completed draw batch. Decisions pause at engine boundaries, not inside callback code.
          */
-        default void drawn(CardGame game, CardPlayer player, List<Card> cards, ActionReport report) {}
+        default void drawn(CardGame game, CardPlayer player, List<Card> cards, ActionReport report) {
+        }
 
-        default void finished(CardGame game, List<CardPlayer> winners, ActionReport report) {}
+        default void finished(CardGame game, List<CardPlayer> winners, ActionReport report) {
+        }
     }
 
     public static void register(String id, Listener listener) {
@@ -45,7 +51,7 @@ public class GameHooks {
             throw new IllegalArgumentException("Invalid or duplicate game hook: " + id);
         }
         listeners = LISTENERS.values()
-            .toArray(Listener[]::new);
+                .toArray(Listener[]::new);
     }
 
     static String checkPlayable(CardGame game, CardPlayer player, Card card, boolean useFlex) {

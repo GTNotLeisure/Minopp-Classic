@@ -638,6 +638,8 @@ gui.minopp.wild_selection.title=Select a color
 
 # Game HUD and settlement
 gui.minopp.play.balloon_active=A time balloon is ticking...
+gui.minopp.play.balloon_self=The time balloon is on YOU!
+gui.minopp.play.balloon_holder=Time balloon: %1$s.
 gui.minopp.play.chain=Add more cards with the same number, or pass.
 gui.minopp.play.cursor.dead_man=(Your Turn)
 gui.minopp.play.cursor.flex=<§eFlex!§r>

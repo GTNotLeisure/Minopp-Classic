@@ -604,8 +604,11 @@ public class GameOverlayLayer {
                 0xFFFF88FF);
         }
         if (game.balloonHolder != null) {
+            CardPlayer holder = game.deAmputate(game.balloonHolder);
+            boolean own = me != null && me.uuid.equals(game.balloonHolder);
             line(
-                Chat.translatable("gui.minopp.play.balloon_active")
+                (own ? Chat.translatable("gui.minopp.play.balloon_self")
+                    : Chat.translatable("gui.minopp.play.balloon_holder", holder == null ? "?" : holder.name))
                     .getFormattedText(),
                 0xFFFF6666);
         }

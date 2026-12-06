@@ -93,7 +93,7 @@ public class BotStrategy {
         Hand target = hand(next);
         if (target != null) {
             boolean ally = allied(next);
-            int weight = Math.max(1, 6 - Math.min(5, next.hand.size()));
+            int weight = 6 - Math.min(5, next.hand.size());
             int replies = replies(target, face, color, type.isDraw() && !useFlex);
             score += (ally ? 1 : -1) * (replies == 0 ? -12 * weight : Math.min(6, replies) * weight);
             if (type.isDraw()) score += (ally ? -1 : 1) * (10 + Math.min(20, type.drawValue) + weight * 4);
@@ -105,7 +105,7 @@ public class BotStrategy {
             score += own.reverseStrength - own.strength;
             for (Hand other : hands)
                 score += (allied(other.player) ? 1 : -1) * (other.reverseStrength - other.strength)
-                        / Math.max(1, hands.size());
+                        / hands.size();
         }
         if (type.matchKey.equals("wild_draw4") && game.config()
                 .getBool(GameRules.CHALLENGE) && !useFlex && remainingColor(game.currentColor, card) > 0) score -= 90;
@@ -172,7 +172,7 @@ public class BotStrategy {
             if (type == CardTypes.DOUBLE_DISCARD_ALL && color == face.color) score -= 1000;
             for (Hand other : hands) {
                 int count = other.colors[color.ordinal()] + other.wilds;
-                int weight = Math.max(1, 6 - Math.min(5, other.player.hand.size()));
+                int weight = 6 - Math.min(5, other.player.hand.size());
                 if (other.player.equals(next)) weight *= 3;
                 score += (allied(other.player) ? 1 : -1) * (count == 0 ? -4 : Math.min(4, count)) * weight;
             }

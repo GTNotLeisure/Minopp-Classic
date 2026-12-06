@@ -52,7 +52,7 @@ public class ConflictGraph {
     }
 
     public void link(String first, String... second) {
-        link(new String[] { first }, second);
+        link(new String[]{first}, second);
     }
 
     public static String rule(String id) {
@@ -73,26 +73,26 @@ public class ConflictGraph {
         ConflictGraph graph = new ConflictGraph();
         // Broad stacking overlaps with draw defenses without replacing their targeted-effect responses.
         graph.link(
-            rule(GameRules.STACK_ANY_DRAW),
-            cards(
-                "wild_block",
-                "wild_shield",
-                "wild_no_u",
-                "wild_infinity_no_u",
-                "wild_rebound",
-                "wild_block_rebound",
-                "wild_block_deflect",
-                "wild_redirect"));
+                rule(GameRules.STACK_ANY_DRAW),
+                cards(
+                        "wild_block",
+                        "wild_shield",
+                        "wild_no_u",
+                        "wild_infinity_no_u",
+                        "wild_rebound",
+                        "wild_block_rebound",
+                        "wild_block_deflect",
+                        "wild_redirect"));
         // Skip and Reverse can also pass draw penalties on.
         graph.link(
-            rule(GameRules.DEFLECT_DRAW),
-            cards(
-                "wild_no_u",
-                "wild_infinity_no_u",
-                "wild_rebound",
-                "wild_block_rebound",
-                "wild_block_deflect",
-                "wild_redirect"));
+                rule(GameRules.DEFLECT_DRAW),
+                cards(
+                        "wild_no_u",
+                        "wild_infinity_no_u",
+                        "wild_rebound",
+                        "wild_block_rebound",
+                        "wild_block_deflect",
+                        "wild_redirect"));
         // Keep distinct matching symbols, scoring and response rules for these overlapping effects.
         graph.link(card("wild_draw6"), card("wild_plus6"));
         String[] repeatTurns = cards("skip_everyone", "bonus_turn", "play_again_10");
@@ -103,27 +103,27 @@ public class ConflictGraph {
         graph.link(card("wild_no_u"), card("wild_infinity_no_u"));
         // The 7-0 rule already swaps and rotates whole hands.
         graph.link(
-            rule(GameRules.SEVEN_ZERO),
-            cards(
-                "trade_hands",
-                "wild_swap_hands",
-                "aw_forced_swap",
-                "wild_hand_shuffle",
-                "wild_crossfade",
-                "wild_pass_hands",
-                "wild_force_trade"));
+                rule(GameRules.SEVEN_ZERO),
+                cards(
+                        "trade_hands",
+                        "wild_swap_hands",
+                        "aw_forced_swap",
+                        "wild_hand_shuffle",
+                        "wild_crossfade",
+                        "wild_pass_hands",
+                        "wild_force_trade"));
         // Extra plays compound with cards that grant another play or increase the turn quota.
         String[] extraPlays = cards(
-            "skip_everyone",
-            "bonus_turn",
-            "play_again_10",
-            "speed_up",
-            "wild_double_speed",
-            "wild_power_reverse",
-            "flex_skip",
-            "replay",
-            "wild_replay",
-            "trick_wild");
+                "skip_everyone",
+                "bonus_turn",
+                "play_again_10",
+                "speed_up",
+                "wild_double_speed",
+                "wild_power_reverse",
+                "flex_skip",
+                "replay",
+                "wild_replay",
+                "trick_wild");
         graph.link(rule(GameRules.MULTI_PLAY), extraPlays);
         graph.link(rule(GameRules.MULTI_PLAY), card("fast_number"));
         graph.link(rule(GameRules.MULTI_PLAY), rule(GameRules.BRING_CARD));

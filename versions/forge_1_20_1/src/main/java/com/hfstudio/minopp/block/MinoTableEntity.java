@@ -2,6 +2,8 @@ package com.hfstudio.minopp.block;
 
 import java.util.List;
 
+import net.minecraft.world.phys.AABB;
+
 import com.hfstudio.minopp.block.TableLobby.Seat;
 
 import com.mojang.serialization.Codec;
@@ -15,6 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MinoTableEntity extends TableEntity {
 
     private static final Codec<List<Seat>> SEATS = Seat.CODEC.listOf();
+
+    @Override
+    public AABB getRenderBoundingBox() {
+        return new AABB(getBlockPos()).inflate(20);
+    }
 
     @Override
     public CompoundTag getUpdateTag() {
@@ -35,6 +42,8 @@ public class MinoTableEntity extends TableEntity {
         super.load(tag);
         if (tag.contains("topModel")) {
             readView(tag.getInt("topModel"), tag.getInt("deckLayers"));
+            readSummary(tag.getCompound("summary"));
+            readIdleView(tag.getCompound("idle"));
             return;
         }
         lobby.restore(tag.contains("seats") ? SEATS.parse(NbtOps.INSTANCE, tag.get("seats")).result().orElse(List.of()) : List.of());

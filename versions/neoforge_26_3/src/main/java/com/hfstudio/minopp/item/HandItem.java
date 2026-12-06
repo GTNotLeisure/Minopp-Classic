@@ -15,6 +15,10 @@ public class HandItem extends Item {
     }
 
 
+    public static int selectedSlot(Player player) {
+        return player.getInventory().getSelectedSlot();
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

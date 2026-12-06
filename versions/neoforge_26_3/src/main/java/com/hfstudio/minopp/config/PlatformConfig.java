@@ -23,4 +23,8 @@ public class PlatformConfig {
     public static boolean operator(ServerPlayer player) {
         return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
+
+    public static boolean debugger(ServerPlayer player) {
+        return operator(player) || player.level().getServer().isSingleplayerOwner(player.nameAndId());
+    }
 }

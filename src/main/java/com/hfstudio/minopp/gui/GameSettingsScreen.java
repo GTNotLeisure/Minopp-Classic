@@ -46,6 +46,9 @@ import com.hfstudio.minopp.game.TableConfig;
 import com.hfstudio.minopp.gui.ui.SearchMatch;
 import com.hfstudio.minopp.gui.ui.SmoothScroll;
 import com.hfstudio.minopp.gui.ui.UiDraw;
+import com.hfstudio.minopp.gui.ui.RulePage;
+import com.hfstudio.minopp.gui.ui.SettingsPreview;
+import com.hfstudio.minopp.gui.ui.SettingsTileLayout;
 import com.hfstudio.minopp.item.ItemHandCards;
 import com.hfstudio.minopp.network.C2SSeatControlPacket;
 import com.hfstudio.minopp.render.CardRenderer;
@@ -472,8 +475,7 @@ public class GameSettingsScreen extends GuiScreen {
                 place(list, y, 64, 70, 8);
             }
             case RULES -> {
-                for (GameRules.Category cat : new GameRules.Category[] { GameRules.Category.HOUSE,
-                    GameRules.Category.BASIC, GameRules.Category.NO_MERCY, GameRules.Category.MODES }) {
+                for (GameRules.Category cat : RulePage.HOUSE_GROUPS) {
                     String name = tr(
                         "gui.minopp.rule_category." + cat.name()
                             .toLowerCase());
@@ -481,7 +483,7 @@ public class GameSettingsScreen extends GuiScreen {
                     if (list.isEmpty()) continue;
                     y = header(name, y);
                     tiles.addAll(list);
-                    y = grid(list, y, 58, 62, 8) + 2;
+                    y = grid(list, y, RulePage.TILE_WIDTH, RulePage.TILE_HEIGHT, RulePage.GAP) + 2;
                 }
             }
             case CARDS -> {
@@ -543,7 +545,7 @@ public class GameSettingsScreen extends GuiScreen {
                 if (!list.isEmpty()) {
                     y = header(name, y);
                     tiles.addAll(list);
-                    y = grid(list, y, 58, 62, 8) + 2;
+                    y = grid(list, y, RulePage.TILE_WIDTH, RulePage.TILE_HEIGHT, RulePage.GAP) + 2;
                 }
                 if (query.isEmpty()) {
                     Tile info = new Tile("deckinfo", Kind.INFO, null);
@@ -1295,6 +1297,7 @@ public class GameSettingsScreen extends GuiScreen {
         int x1 = t.x, y1 = t.y - lift, x2 = t.x + t.w, y2 = t.y + t.h - lift;
         Boolean checked = null;
         String count = null;
+        ResourceLocation tileIcon = null;
         boolean four = false, locked = false, dim = false;
         customCount = false;
 
@@ -1347,10 +1350,7 @@ public class GameSettingsScreen extends GuiScreen {
             case RULE -> {
                 GameRules.Rule r = (GameRules.Rule) t.payload;
                 int v = cfg.getInt(r.id());
-                UiDraw.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, UiDraw.TILE_TOP, UiDraw.TILE_BOTTOM);
-                int iconY = r.bool() ? y1 + 2 + (t.h - 16 - 32) / 2 : y1 + 3;
-                UiDraw.icon(r.id(), (x1 + x2) / 2f - 16, iconY, 32);
-                UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, y2 - 12, t.w - 6, 0xFFFFFFFF);
+                tileIcon = UiDraw.iconTexture(r.id(), 32);
                 if (r.bool()) {
                     checked = v != 0;
                     dim = v == 0;
@@ -1383,29 +1383,13 @@ public class GameSettingsScreen extends GuiScreen {
             }
             case SOUND_PACK -> {
                 String pack = (String) t.payload;
-                UiDraw.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, UiDraw.TILE_TOP, UiDraw.TILE_BOTTOM);
-                UiDraw.texture(
-                    SoundBank.getPack(pack)
-                        .icon(),
-                    (x1 + x2) / 2f - 16,
-                    y1 + 4,
-                    32,
-                    32);
-                UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, y2 - 12, t.w - 6, 0xFFFFFFFF);
+                tileIcon = SoundBank.getPack(pack).icon();
                 checked = SoundBank.allUse(pack);
             }
             case SOUND -> {
                 SoundBank.Slot s = (SoundBank.Slot) t.payload;
                 String pack = SoundBank.choice(s.id());
-                UiDraw.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, UiDraw.TILE_TOP, UiDraw.TILE_BOTTOM);
-                UiDraw.texture(
-                    SoundBank.getPack(pack)
-                        .icon(),
-                    (x1 + x2) / 2f - 16,
-                    y1 + 4,
-                    32,
-                    32);
-                UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, y2 - 12, t.w - 6, 0xFFFFFFFF);
+                tileIcon = SoundBank.getPack(pack).icon();
                 dim = pack.equals(SoundBank.SILENT);
                 customCount = !pack.equals(SoundBank.DEFAULT);
                 count = tr(
@@ -1431,6 +1415,11 @@ public class GameSettingsScreen extends GuiScreen {
             }
             default -> {}
         }
+        if (tileIcon != null) {
+            UiDraw.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, UiDraw.TILE_TOP, UiDraw.TILE_BOTTOM);
+            UiDraw.texture(tileIcon, (x1 + x2) / 2f - 16, SettingsTileLayout.iconY(y1, y2, 32, t.title, count), 32, 32);
+            UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, 0xFFFFFFFF);
+        }
         if (dim) UiDraw.roundRect(x1, y1, x2, y2, 6, 0x5A000000);
         if (checked != null) {
             if (checked || t.kind == Kind.RULE || t.kind == Kind.PACK) {
@@ -1439,7 +1428,7 @@ public class GameSettingsScreen extends GuiScreen {
         }
         if (four) UiDraw.image("badge_four", x1 + 2, y1 + 2, 10, 10);
         if (count != null && !t.id.equals(editingId)) {
-            int pillY = t.kind == Kind.CARD || t.kind == Kind.GALLERY ? y2 - 11 : y2 - 24;
+            int pillY = t.kind == Kind.CARD || t.kind == Kind.GALLERY ? y2 - 11 : SettingsTileLayout.valueY(y2);
             valuePill(count, (x1 + x2) / 2, pillY);
         }
         if (locked) UiDraw.image("badge_lock", x1 + 2, four ? y1 + 12 : y1 + 2, 10, 10);
@@ -1532,67 +1521,27 @@ public class GameSettingsScreen extends GuiScreen {
         GL11.glColor4f(1, 1, 1, 1);
     }
 
-    private static CardFace sampleFace(CardPack.Entry entry, int variant) {
-        return sampleFace(entry, variant, false);
-    }
-
-    private static CardFace sampleFace(CardPack.Entry entry, int variant, boolean expandedColors) {
-        List<CardColor> colors = CardColor.forSide(entry.dark(), expandedColors);
-        CardType type = CardTypes.get(entry.typeId());
-        CardColor color = type.wild ? CardColor.WILD
-            : type.fixedColor != null ? type.fixedColor : colors.get(Math.floorMod(variant, colors.size()));
-        int[] numbers = entry.numbers();
-        int number = numbers.length > 0 ? numbers[Math.min(variant, numbers.length - 1)] : -1;
-        return new CardFace(type.id, color, number, entry.flexColor() && !entry.single() ? color.flexPartner() : null);
-    }
-
     private List<CardFace> entrySamples(CardPack.Entry entry) {
         return entrySamples.computeIfAbsent(entry, key -> {
             List<CardFace> samples = new ArrayList<>();
             for (int i = 0; i < (key.single() ? 1
                 : CardColor.forSide(key.dark(), expandedPalette)
                     .size()); i++)
-                samples.add(sampleFace(key, i, expandedPalette));
+                samples.add(SettingsPreview.sampleFace(key, i, expandedPalette));
             return samples;
         });
     }
 
     private List<CardFace> packFaces(CardPack pack) {
-        return packSamples.computeIfAbsent(pack, GameSettingsScreen::buildPackFaces);
-    }
-
-    private static List<CardFace> buildPackFaces(CardPack pack) {
-        List<CardFace> faces = new ArrayList<>();
-        List<CardPack.Entry> actions = new ArrayList<>(), wilds = new ArrayList<>(), numbers = new ArrayList<>();
-        for (CardPack.Entry e : pack.entries) {
-            if (CardTypes.get(e.typeId()).numbered) numbers.add(e);
-            else if (e.isWild()) wilds.add(e);
-            else actions.add(e);
-        }
-        for (int i = actions.size() - 1; i >= 0 && faces.size() < 2; i--) faces.add(0, sampleFace(actions.get(i), i));
-        if (!wilds.isEmpty()) faces.add(sampleFace(wilds.get(wilds.size() - 1), 0));
-        for (int i = wilds.size() - 2; i >= 0 && faces.size() < 3; i--) faces.add(0, sampleFace(wilds.get(i), 0));
-        for (int i = 0; i < numbers.size() && faces.size() < 3; i++) faces.add(0, sampleFace(numbers.get(i), 2 + i));
-        return faces;
+        return packSamples.computeIfAbsent(pack, SettingsPreview::buildPackFaces);
     }
 
     private List<CardFace> packPreview(TableConfig cfg) {
         ConfigView view = configView(cfg);
-        if (view.preview == null) view.preview = buildPackPreview(cfg);
+        if (view.preview == null) view.preview = SettingsPreview.buildPackPreview(cfg);
         return view.preview;
     }
 
-    private static List<CardFace> buildPackPreview(TableConfig cfg) {
-        List<CardFace> faces = new ArrayList<>();
-        for (String id : cfg.packs) {
-            CardPack p = CardPack.get(id);
-            if (p != null && !p.entries.isEmpty()) faces.add(
-                sampleFace(p.entries.get(p.entries.size() - 1), faces.size(), cfg.getBool(GameRules.EIGHT_COLORS)));
-            if (faces.size() >= 4) break;
-        }
-        if (faces.isEmpty()) faces.add(new CardFace("number", CardColor.RED, 7));
-        return faces;
-    }
 
     private static void drawFan(List<CardFace> faces, String theme, float cx, float bottom, float cardW) {
         float cardH = cardW * 1.5625f;
@@ -2208,21 +2157,11 @@ public class GameSettingsScreen extends GuiScreen {
             case RULE -> {
                 GameRules.Rule r = (GameRules.Rule) t.payload;
                 int v = cfg.getInt(r.id());
-                int nv;
-                if (r.bool()) {
-                    nv = v == 0 ? 1 : 0;
-                } else if (shift && button == 1 && !GameRules.isChoice(r.id())) {
+                if (RulePage.opensEditor(r, button == 1, shift)) {
                     openEditor(t, v);
                     return;
-                } else if (ctrl) {
-                    nv = r.defaultValue();
-                } else if (shift) {
-                    nv = r.min();
-                } else if (GameRules.presets(r.id()) != null) {
-                    nv = GameRules.stepPreset(r.id(), v, button == 1 ? 1 : -1);
-                } else {
-                    nv = r.clamp(v + (button == 1 ? 1 : -1));
                 }
+                int nv = RulePage.clickedValue(r, v, button == 1, shift, ctrl);
                 cfg.set(r.id(), nv);
                 if (previewTable == null) C2SSeatControlPacket.Client.sendRuleC2S(gamePos, r.id(), nv);
             }
