@@ -2,15 +2,18 @@
   "dependencies": {
     "gtnhlib": {
       "modrinth": "vTvnv7qp",
-      "curseforge": 688894
+      "curseforge": 688894,
+      "curseforge_slug": "gtnhlib"
     },
     "yacl": {
       "modrinth": "1eAoo2KR",
-      "curseforge": 667299
+      "curseforge": 667299,
+      "curseforge_slug": "yacl"
     },
     "fabric-api": {
       "modrinth": "P7dR8mSH",
-      "curseforge": 306612
+      "curseforge": 306612,
+      "curseforge_slug": "fabric-api"
     }
   },
   "targets": [

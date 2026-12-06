@@ -42,9 +42,12 @@ def request_json(url, headers=None, body=None, missing_ok=False):
     except HTTPError as error:
         if error.code == 404 and missing_ok:
             return None
-        # Do not print request headers or credentials in workflow logs.
+        detail = " ".join(error.read(8192).decode("utf-8", errors="replace").split())
+        for name, value in (headers or {}).items():
+            if name.lower() in ("authorization", "x-api-token"):
+                detail = detail.replace(value, "[redacted]")
         raise RuntimeError(
-            f"{request.get_method()} {request.host}{request.selector.split('?')[0]}: HTTP {error.code}"
+            f"{request.get_method()} {request.host}{request.selector.split('?')[0]}: HTTP {error.code}: {detail[:2000]}"
         ) from None
 
 
@@ -161,33 +164,48 @@ def platform_metadata(platform, project, config, changelog, channel, token):
     else:
         if not project.isdecimal():
             raise ValueError("CurseForge requires a numeric project ID")
-        versions = {item["name"]: item["id"] for item in request_json(f"{CURSEFORGE}/game/versions", headers)}
+        types = request_json(f"{CURSEFORGE}/game/version-types", headers)
+        groups = {
+            item["id"]: "minecraft" if item["slug"].startswith("minecraft") else item["slug"]
+            for item in types
+            if item["slug"].startswith("minecraft") or item["slug"] in ("modloader", "environment")
+        }
+        versions = {}
+        for item in request_json(f"{CURSEFORGE}/game/versions", headers):
+            group = groups.get(item["gameVersionTypeID"])
+            if group:
+                versions.setdefault((group, item["name"]), []).append(item["id"])
         for target in config["targets"]:
             labels = [
-                target["minecraft"],
-                {"forge": "Forge", "neoforge": "NeoForge", "fabric": "Fabric"}[target["loader"]],
-                "Client",
-                "Server",
+                ("minecraft", target["minecraft"]),
+                (
+                    "modloader",
+                    {"forge": "Forge", "neoforge": "NeoForge", "fabric": "Fabric"}[target["loader"]],
+                ),
+                ("environment", "Client"),
+                ("environment", "Server"),
             ]
-            missing = set(labels) - versions.keys()
-            if missing:
-                raise ValueError("Missing CurseForge labels: " + ", ".join(sorted(missing)))
+            for group, name in labels:
+                if len(versions.get((group, name), [])) != 1:
+                    raise ValueError(f"CurseForge label must resolve uniquely in {group}: {name}")
             target["metadata"] = {
                 "displayName": target["name"],
                 "changelog": changelog,
                 "changelogType": "markdown",
                 "releaseType": channel,
-                "gameVersions": [versions[name] for name in labels],
-                "relations": {
+                "gameVersions": [versions[label][0] for label in labels],
+            }
+            if target["dependencies"]:
+                target["metadata"]["relations"] = {
                     "projects": [
                         {
+                            "slug": config["dependencies"][name]["curseforge_slug"],
                             "projectID": config["dependencies"][name]["curseforge"],
                             "type": "requiredDependency",
                         }
                         for name in target["dependencies"]
                     ]
-                },
-            }
+                }
     return headers
 
 
