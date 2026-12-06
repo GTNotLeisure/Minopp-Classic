@@ -1,0 +1,110 @@
+{
+  "dependencies": {
+    "gtnhlib": {
+      "modrinth": "vTvnv7qp",
+      "curseforge": 688894
+    },
+    "yacl": {
+      "modrinth": "1eAoo2KR",
+      "curseforge": 667299
+    },
+    "fabric-api": {
+      "modrinth": "P7dR8mSH",
+      "curseforge": 306612
+    }
+  },
+  "targets": [
+    {
+      "id": "forge_1_7_10",
+      "prefix": "minopp",
+      "minecraft": "1.7.10",
+      "loader": "forge",
+      "dependencies": [
+        "gtnhlib"
+      ]
+    },
+    {
+      "id": "forge_1_12_2",
+      "prefix": "minopp-forge-1.12.2",
+      "minecraft": "1.12.2",
+      "loader": "forge",
+      "dependencies": []
+    },
+    {
+      "id": "forge_1_20_1",
+      "prefix": "minopp-forge-1.20.1",
+      "minecraft": "1.20.1",
+      "loader": "forge",
+      "dependencies": [
+        "yacl"
+      ]
+    },
+    {
+      "id": "neoforge_1_21",
+      "prefix": "minopp-neoforge-1.21",
+      "minecraft": "1.21",
+      "loader": "neoforge",
+      "dependencies": [
+        "yacl"
+      ]
+    },
+    {
+      "id": "neoforge_1_21_1",
+      "prefix": "minopp-neoforge-1.21.1",
+      "minecraft": "1.21.1",
+      "loader": "neoforge",
+      "dependencies": [
+        "yacl"
+      ]
+    },
+    {
+      "id": "neoforge_26_3",
+      "prefix": "minopp-neoforge-26.3",
+      "minecraft": "26.3",
+      "loader": "neoforge",
+      "dependencies": [
+        "yacl"
+      ]
+    },
+    {
+      "id": "fabric_1_20_1",
+      "prefix": "minopp-fabric-1.20.1",
+      "minecraft": "1.20.1",
+      "loader": "fabric",
+      "dependencies": [
+        "yacl",
+        "fabric-api"
+      ]
+    },
+    {
+      "id": "fabric_1_21",
+      "prefix": "minopp-fabric-1.21",
+      "minecraft": "1.21",
+      "loader": "fabric",
+      "dependencies": [
+        "yacl",
+        "fabric-api"
+      ]
+    },
+    {
+      "id": "fabric_1_21_1",
+      "prefix": "minopp-fabric-1.21.1",
+      "minecraft": "1.21.1",
+      "loader": "fabric",
+      "dependencies": [
+        "yacl",
+        "fabric-api"
+      ]
+    },
+    {
+      "id": "fabric_26_3",
+      "prefix": "minopp-fabric-26.3",
+      "minecraft": "26.3",
+      "loader": "fabric",
+      "dependencies": [
+        "yacl",
+        "fabric-api"
+      ]
+    }
+  ]
+}

@@ -59,6 +59,20 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_mod_version: ${{ inputs.version }}
         run: bash "${{ matrix.wrapper || './gradlew' }}" --build-cache assemble
+      - name: Verify artifact set
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          loader="${TARGET%%_*}"
+          minecraft="${TARGET#*_}"
+          prefix="minopp-$loader-${minecraft//_/.}-$VERSION"
+          classifiers=('' -dev -sources)
+          if [[ "$TARGET" == forge_1_12_2 ]]; then classifiers+=(-predowngrade); fi
+          for classifier in "${classifiers[@]}"; do
+            jar="versions/$TARGET/build/libs/$prefix$classifier.jar"
+            test -s "$jar" || { echo "::error::Missing artifact: $jar"; exit 1; }
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: mod-${{ matrix.target }}

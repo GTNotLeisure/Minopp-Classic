@@ -100,4 +100,5 @@ loom {
 
 if (minecraft_version != '26.3') {
     tasks.named('devJar') { enabled = false }
+    tasks.named('jar', Jar) { destinationDirectory = layout.buildDirectory.dir('libs') }
 }
