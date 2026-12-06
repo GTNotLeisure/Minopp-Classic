@@ -57,7 +57,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          for prefix in minopp minopp-forge-1.12.2 minopp-forge-1.20.1 minopp-neoforge-1.21 minopp-neoforge-1.21.1 minopp-neoforge-26.3; do
+          for prefix in minopp minopp-forge-1.12.2 minopp-forge-1.20.1 minopp-neoforge-1.21 minopp-neoforge-1.21.1 minopp-neoforge-26.3 minopp-fabric-1.20.1 minopp-fabric-1.21 minopp-fabric-1.21.1 minopp-fabric-26.3; do
             classifiers=('' -dev -sources)
             case "$prefix" in
               minopp|minopp-forge-1.12.2) classifiers+=(-predowngrade) ;;

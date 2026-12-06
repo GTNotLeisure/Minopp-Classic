@@ -33,6 +33,20 @@ jobs:
             java: '21'
           - target: neoforge_26_3
             java: '25'
+          - target: fabric_1_20_1
+            java: |
+              17
+              25
+          - target: fabric_1_21
+            java: |
+              21
+              25
+          - target: fabric_1_21_1
+            java: |
+              21
+              25
+          - target: fabric_26_3
+            java: '25'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

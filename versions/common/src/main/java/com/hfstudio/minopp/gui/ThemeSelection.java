@@ -1,5 +1,6 @@
 package com.hfstudio.minopp.gui;
 
+import com.hfstudio.minopp.platform.PlatformEntityData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -21,7 +22,7 @@ public record ThemeSelection(String theme) {
 
     public void apply(ServerPlayer player) {
         if (!ThemeSession.valid(theme)) return;
-        GameData stored = new GameData(player.getPersistentData());
+        GameData stored = new GameData(PlatformEntityData.get(player));
         long now = System.currentTimeMillis();
         if (now - stored.getLong(CHANGED) < 1000) return;
         stored.putString(THEME, theme);
@@ -29,7 +30,7 @@ public record ThemeSelection(String theme) {
         var online = player.level().getServer().getPlayerList().getPlayers();
         Map<UUID, String> current = new HashMap<>();
         for (ServerPlayer other : online) {
-            String id = new GameData(other.getPersistentData()).getString(THEME);
+            String id = new GameData(PlatformEntityData.get(other)).getString(THEME);
             if (ThemeSession.valid(id)) current.put(other.getUUID(), id);
         }
         SettingsNetwork.send(player, new ThemeSnapshot(true, current));

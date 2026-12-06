@@ -1177,7 +1177,7 @@ public class SettingsPanel {
             float a = hoverAnim.getFloat(t.id);
             a += ((hover ? 1f : 0f) - a) * Math.min(1, dt * 16);
             hoverAnim.put(t.id, a);
-            drawTile(t, a);
+            drawTile(t, a, hover);
         }
         for (ValuePill pill : valuePills) valuePill(pill.value(), pill.x(), pill.y(), pill.custom());
         canvas.pop();
@@ -1298,7 +1298,7 @@ public class SettingsPanel {
         return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
     }
 
-    private void drawTile(Tile t, float hoverA) {
+    private void drawTile(Tile t, float hoverA, boolean hovered) {
         TableConfig cfg = config;
         boolean editable = editable();
         if (t.kind == Kind.HEADER) {
@@ -1440,7 +1440,8 @@ public class SettingsPanel {
         if (tileIcon != null) {
             ui.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, ui.TILE_TOP, ui.TILE_BOTTOM);
             ui.texture(tileIcon, (x1 + x2) / 2f - 16, SettingsTileLayout.iconY(y1, y2, 32, t.title, count), 32, 32);
-            ui.fittedCentered(fontRenderer, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, 0xFFFFFFFF);
+            if (!hovered || t.conflictKey == null)
+                ui.fittedCentered(fontRenderer, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, 0xFFFFFFFF);
         }
         if (dim) ui.roundRect(x1, y1, x2, y2, 6, 0x5A000000);
         if (checked != null) {
@@ -1455,6 +1456,10 @@ public class SettingsPanel {
         }
         if (locked) ui.image("badge_lock", x1 + 2, four ? y1 + 12 : y1 + 2, 10, 10);
         if (t.conflictKey != null) ui.image(t.clash ? "badge_warn_on" : "badge_warn", x1 + 2, y2 - 12, 10, 10);
+        if (tileIcon != null && hovered && t.conflictKey != null) {
+            int color = dim ? 0xFFA5A5A5 : 0xFFFFFFFF;
+            canvas.foreground(50, () -> ui.fittedCentered(fontRenderer, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, color));
+        }
     }
 
     // Wrap conflicts at four names per line and highlight active conflicts in red.

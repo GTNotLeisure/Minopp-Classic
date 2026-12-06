@@ -168,9 +168,10 @@ public class LobbyPanel extends Gui {
         if (tag.getBoolean("activeGame")) {
             String cards = tag.getString("cards");
             int textWidth = font.getStringWidth(cards);
-            int badgeWidth = Math.max(12, textWidth + 6), badgeLeft = x + w + 2 - badgeWidth / 2;
+            int badgeWidth = Math.max(12, textWidth + 6);
+            int badgeLeft = x + w;
             TableGraphics.roundRect(badgeLeft, y + 8, badgeLeft + badgeWidth, y + 19, 3, -1, -1);
-            font.drawString(cards, x + w + 2 - textWidth / 2, y + 10, 0xFF202020);
+            font.drawString(cards, badgeLeft + 3, y + 10, 0xFF202020);
         }
     }
 

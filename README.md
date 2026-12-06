@@ -47,6 +47,7 @@
 
 * Minecraft 1.7.10 requires [GTNHLib (>= 0.11.54)](https://github.com/GTNewHorizons/GTNHLib).
 * Modern ports require the matching Minecraft and loader build of [YetAnotherConfigLib](https://modrinth.com/mod/yacl) on both the client and the server.
+* Fabric ports additionally require [Fabric API](https://modrinth.com/mod/fabric-api). Use YACL 3.6.2 for Minecraft 1.21; later 1.21.1 builds require a newer Fabric API. No additional configuration mod is required; the Mino++ button in Options opens the existing YACL screen.
 
 Optional:
 
@@ -248,10 +249,16 @@ Choose the JAR for your Minecraft version and loader on the [releases page](http
 | 1.21 | NeoForge 21.0.167 | `versions/neoforge_1_21` |
 | 1.21.1 | NeoForge 21.1.244 | `versions/neoforge_1_21_1` |
 | 26.3 | NeoForge 26.3.0.119 | `versions/neoforge_26_3` |
+| 1.20.1 | Fabric Loader 0.20.1 | `versions/fabric_1_20_1` |
+| 1.21 | Fabric Loader 0.20.1 | `versions/fabric_1_21` |
+| 1.21.1 | Fabric Loader 0.20.1 | `versions/fabric_1_21_1` |
+| 26.3 | Fabric Loader 0.20.1 | `versions/fabric_26_3` |
 
 ## 🧱 Building
 
 Use JDK 17 for Forge 1.20.1, JDK 21 for NeoForge 1.21 and 1.21.1, and JDK 25 for Classic and NeoForge 26.3. Forge 1.12.2 uses JDK 25 to launch Gradle, with JDK 21 and JDK 8 available as toolchains. The resulting mod runs on Java 8.
+
+Fabric uses JDK 25 to launch Gradle, with JDK 17 for Minecraft 1.20.1 and JDK 21 for Minecraft 1.21/1.21.1 available as toolchains. Minecraft 26.3 uses JDK 25 throughout. Run `gradlew assemble` inside the desired `versions/fabric_*` directory. Each target produces production, development and sources JARs in `build/libs`; the existing CI and release workflows build and attach all four targets.
 
 <hr>
 

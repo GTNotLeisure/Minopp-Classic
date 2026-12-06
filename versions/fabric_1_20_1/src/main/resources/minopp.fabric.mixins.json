@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "com.hfstudio.minopp.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "EntityDataMixin"
+  ],
+  "client": [
+    "WidgetSizeAccess",
+    "KeyboardInputMixin",
+    "MouseInputMixin",
+    "HudMixin",
+    "PlayerFovMixin",
+    "HandRenderMixin",
+    "UseItemMixin",
+    "TableParticlesMixin",
+    "ItemFrameMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

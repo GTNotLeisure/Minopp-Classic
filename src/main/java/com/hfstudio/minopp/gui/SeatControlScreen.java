@@ -328,9 +328,10 @@ public class SeatControlScreen extends GuiScreen {
             if (gp != null) {
                 String c = gp.eliminated ? "x" : te.game.hiddenCounts.contains(gp.uuid) && !me ? "?" : String.valueOf(gp.hand.size());
                 int textWidth = fontRendererObj.getStringWidth(c);
-                int badgeWidth = Math.max(12, textWidth + 6), badgeLeft = x1 + w + 2 - badgeWidth / 2;
+                int badgeWidth = Math.max(12, textWidth + 6);
+                int badgeLeft = x1 + w;
                 UiDraw.roundRect(badgeLeft, y1 + h - 8, badgeLeft + badgeWidth, y1 + h + 3, 3, 0xFFFFFFFF);
-                fontRendererObj.drawString(c, x1 + w + 2 - textWidth / 2, y1 + h - 6, 0xFF202020);
+                fontRendererObj.drawString(c, badgeLeft + 3, y1 + h - 6, 0xFF202020);
             }
         }
         GL11.glColor4f(1, 1, 1, 1);

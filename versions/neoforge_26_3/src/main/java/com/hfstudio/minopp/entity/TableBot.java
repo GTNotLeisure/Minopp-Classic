@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import com.hfstudio.minopp.Mino;
+import com.hfstudio.minopp.platform.PlatformEntityData;
 import com.hfstudio.minopp.data.GameData;
 
 import java.util.UUID;
@@ -41,7 +42,7 @@ public class TableBot extends TableBotBase {
         bot.setUUID(id);
         bot.seatAt(table, seat, capacity, name);
         if (config != null) {
-            new GameData(bot.getPersistentData()).put("minoppBot", config.copy());
+            new GameData(PlatformEntityData.get(bot)).put("minoppBot", config.copy());
             bot.applySettings();
         }
         return level.addFreshEntity(bot) ? bot : null;

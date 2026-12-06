@@ -1152,7 +1152,7 @@ public class GameSettingsScreen extends GuiScreen {
             float a = hoverAnim.getFloat(t.id);
             a += ((hover ? 1f : 0f) - a) * Math.min(1, dt * 16);
             hoverAnim.put(t.id, a);
-            drawTile(te, t, a);
+            drawTile(te, t, a, hover);
         }
         GL11.glPopMatrix();
         UiDraw.endScissor();
@@ -1276,7 +1276,7 @@ public class GameSettingsScreen extends GuiScreen {
         return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
     }
 
-    private void drawTile(BlockEntityMinoTable te, Tile t, float hoverA) {
+    private void drawTile(BlockEntityMinoTable te, Tile t, float hoverA, boolean hovered) {
         TableConfig cfg = te.config;
         boolean editable = te.game == null;
         if (t.kind == Kind.HEADER) {
@@ -1418,7 +1418,8 @@ public class GameSettingsScreen extends GuiScreen {
         if (tileIcon != null) {
             UiDraw.roundFrame(x1, y1, x2, y2, 6, 2, 0xFFFFFFFF, UiDraw.TILE_TOP, UiDraw.TILE_BOTTOM);
             UiDraw.texture(tileIcon, (x1 + x2) / 2f - 16, SettingsTileLayout.iconY(y1, y2, 32, t.title, count), 32, 32);
-            UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, 0xFFFFFFFF);
+            if (!hovered || t.conflictKey == null)
+                UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, 0xFFFFFFFF);
         }
         if (dim) UiDraw.roundRect(x1, y1, x2, y2, 6, 0x5A000000);
         if (checked != null) {
@@ -1433,6 +1434,13 @@ public class GameSettingsScreen extends GuiScreen {
         }
         if (locked) UiDraw.image("badge_lock", x1 + 2, four ? y1 + 12 : y1 + 2, 10, 10);
         if (t.conflictKey != null) UiDraw.image(t.clash ? "badge_warn_on" : "badge_warn", x1 + 2, y2 - 12, 10, 10);
+        if (tileIcon != null && hovered && t.conflictKey != null) {
+            int color = dim ? 0xFFA5A5A5 : 0xFFFFFFFF;
+            GL11.glPushMatrix();
+            GL11.glTranslatef(0, 0, 50);
+            UiDraw.fittedCentered(fontRendererObj, t.title, (x1 + x2) / 2f, SettingsTileLayout.titleY(y2), t.w - 6, color);
+            GL11.glPopMatrix();
+        }
     }
 
     // Wrap conflicts at four names per line and highlight active conflicts in red.

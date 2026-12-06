@@ -1,5 +1,6 @@
 package com.hfstudio.minopp.entity;
 
+import com.hfstudio.minopp.platform.PlatformEntityData;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -50,7 +51,7 @@ public class TableBotLifecycle implements Host<TableBot, GameData> {
     public TableBot find(UUID id) {
         var entity = ((ServerLevel) table.getLevel()).getEntity(id);
         if (!(entity instanceof TableBot bot)) return null;
-        GameData data = new GameData(bot.getPersistentData());
+        GameData data = new GameData(PlatformEntityData.get(bot));
         return data.contains("table") && data.getLong("table") == table.getBlockPos().asLong() ? bot : null;
     }
 

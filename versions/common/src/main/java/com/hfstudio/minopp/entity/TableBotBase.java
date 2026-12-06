@@ -1,5 +1,6 @@
 package com.hfstudio.minopp.entity;
 
+import com.hfstudio.minopp.platform.PlatformEntityData;
 import com.hfstudio.minopp.block.TableEntity;
 import com.hfstudio.minopp.block.TableBlock;
 import com.hfstudio.minopp.config.PlatformConfig;
@@ -67,21 +68,21 @@ public abstract class TableBotBase extends Mob {
 
     public void setActive(boolean active) {
         entityData.set(ACTIVE, active);
-        GameData data = new GameData(getPersistentData());
+        GameData data = new GameData(PlatformEntityData.get(this));
         GameData config = data.compound("minoppBot");
         config.putBoolean("Active", active);
         data.put("minoppBot", config);
     }
 
     public void applySettings() {
-        GameData config = new GameData(getPersistentData()).compound("minoppBot");
+        GameData config = new GameData(PlatformEntityData.get(this)).compound("minoppBot");
         setSkin(config.getString("Skin"));
         if (config.contains("Name")) {
             String name = config.getString("Name");
             setCustomName(name.isEmpty() ? null : Component.literal(name));
         }
         setNoPush(config.getBoolean("NoPush"));
-        entityData.set(ACTIVE, config.contains("Active") ? config.getBoolean("Active") : new GameData(getPersistentData()).contains("table"));
+        entityData.set(ACTIVE, config.contains("Active") ? config.getBoolean("Active") : new GameData(PlatformEntityData.get(this)).contains("table"));
         brain.strategy().useConfigNbt(config);
         setNoGravity(false);
     }
@@ -133,13 +134,13 @@ public abstract class TableBotBase extends Mob {
         float chance = draft.getFloat("ForgetChance");
         config.putFloat("ForgetChance", Float.isFinite(chance) ? Math.max(0, Math.min(1, chance)) : .2f);
         config.putByte("NoDelay", (byte) Math.max(0, Math.min(2, draft.getByte("NoDelay"))));
-        new GameData(getPersistentData()).put("minoppBot", config);
+        new GameData(PlatformEntityData.get(this)).put("minoppBot", config);
         applySettings();
     }
 
     public void configure(ServerPlayer player, GameData config, boolean remove) {
         if (!mayConfigure(player)) return;
-        GameData data = new GameData(getPersistentData());
+        GameData data = new GameData(PlatformEntityData.get(this));
         if (data.contains("table")) {
             BlockPos pos = BlockPos.of(data.getLong("table"));
             if (level().hasChunkAt(pos)) {
@@ -162,7 +163,7 @@ public abstract class TableBotBase extends Mob {
         lookAtTable(table);
         setCustomName(Component.literal(name));
         setNoGravity(false);
-        getPersistentData().putLong("table", table.asLong());
+        PlatformEntityData.get(this).putLong("table", table.asLong());
         setActive(true);
     }
 
@@ -177,7 +178,7 @@ public abstract class TableBotBase extends Mob {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
         if (tickCount == 1 || tickCount % 20 == 0) applySettings();
-        GameData data = new GameData(getPersistentData());
+        GameData data = new GameData(PlatformEntityData.get(this));
         if (!data.contains("table")) {
             if (!getActive()) {
                 heal(10);
@@ -236,7 +237,7 @@ public abstract class TableBotBase extends Mob {
                     if (!level().hasChunkAt(tablePos) || !(level().getBlockEntity(tablePos) instanceof TableEntity table))
                         continue;
                     if (!table.enrollBot(this)) continue;
-                    getPersistentData().putLong("table", tablePos.asLong());
+                    PlatformEntityData.get(this).putLong("table", tablePos.asLong());
                     lookAtTable(tablePos);
                     return true;
                 }
@@ -254,7 +255,7 @@ public abstract class TableBotBase extends Mob {
     }
 
     private void supportSeat() {
-        GameData data = new GameData(getPersistentData());
+        GameData data = new GameData(PlatformEntityData.get(this));
         if (level().isClientSide() || !getActive() || !data.contains("table")) return;
         BlockPos pos = BlockPos.of(data.getLong("table"));
         if (BotPose.suspend(getX() - pos.getX(), getY() - pos.getY(), getZ() - pos.getZ())

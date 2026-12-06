@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "minopp",
+  "version": "${mod_version}",
+  "name": "Mino++: Classic",
+  "description": "A card table with the complete Classic rules, settings, bots and visual effects.",
+  "authors": [
+    "HF Studio",
+    "GTNotLeisure"
+  ],
+  "contact": {
+    "sources": "https://github.com/GTNotLeisure/Minopp-Classic"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "minopp.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.hfstudio.minopp.Mino"
+    ],
+    "client": [
+      "com.hfstudio.minopp.render.ClientRegistration"
+    ]
+  },
+  "mixins": [
+    "minopp.fabric.mixins.json",
+    "minopp.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21",
+    "java": ">=21",
+    "fabric-api": "*",
+    "yet_another_config_lib_v3": ">=3.6.2"
+  },
+  "accessWidener": "minopp.accesswidener"
+}

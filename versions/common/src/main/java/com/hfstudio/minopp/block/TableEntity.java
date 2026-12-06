@@ -53,6 +53,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
@@ -414,8 +415,8 @@ public class TableEntity extends BlockEntity {
     }
 
     @Override
-    public void onLoad() {
-        super.onLoad();
+    public void setLevel(Level level) {
+        super.setLevel(level);
         TableDirectory.register(this);
     }
 
