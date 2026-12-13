@@ -2,7 +2,7 @@
   <img src="./src/main/resources/minopp.png" width="225" alt="Mino++: Classic Logo">
 
   <h1>Mino++: Classic</h1>
-  <h2><em>A card table for Minecraft 1.7.10</em></h2>
+  <h2><em>A card table for Minecraft</em></h2>
 
   <p>
     <strong>Shed your hand, shout "Mino!", and watch out for the Draw Ten.</strong>
@@ -13,13 +13,12 @@
       <img src="https://img.shields.io/github/v/release/GTNotLeisure/Minopp-Classic?style=for-the-badge&color=orange" alt="Latest Version">
     </a>
     <a href="https://www.gnu.org/licenses/gpl-3.0.html">
-      <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="License">
+    <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="License">
     </a>
-    <img src="https://img.shields.io/badge/Minecraft-1.7.10-green?style=for-the-badge" alt="Minecraft 1.7.10">
   </p>
 
   <p>
-    <b>Mino++: Classic</b> brings a well-known color-and-number card game to Minecraft 1.7.10.
+    <b>Mino++: Classic</b> brings a well-known color-and-number card game to Minecraft.
     <br>
     Place a table, sit down with friends or bots, mix <strong>28 card packs</strong>, tune <strong>32 rules</strong>
     and play with an animated, controller-style interface.
